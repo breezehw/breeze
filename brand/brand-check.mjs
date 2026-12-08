@@ -17,7 +17,7 @@ import { join, relative, extname } from 'node:path';
 import { T, C, BRAND, palette, families } from './kit/tokens.mjs';
 
 // Records, not surfaces: they show rejected colours on purpose. Printed in every report so the gap is visible.
-const EXCLUDE = [/^brand-check\.mjs$/, /^review\//,/^breeze-[a-z-]+-2026-07-29\.html$/, /^PLAN-[\d-]+\.md$/, /^BRIEF\.md$/, /^DESIGN\.md$/, /^tokens\.json$/, /(^|\/)\.[^/]+/, /(^|\/)node_modules\//, /(^|\/)\.next\//, /(^|\/)dist\//];
+const EXCLUDE = [/^brand-check\.mjs$/, /^review\//, /^kit\/v[\d.]+-history\//,/^breeze-[a-z-]+-2026-07-29\.html$/, /^PLAN-[\d-]+\.md$/, /^BRIEF\.md$/, /^DESIGN\.md$/, /^tokens\.json$/, /(^|\/)\.[^/]+/, /(^|\/)node_modules\//, /(^|\/)\.next\//, /(^|\/)dist\//];
 const EXT = new Set(['.html', '.htm', '.css', '.svg', '.mjs', '.js', '.jsx', '.ts', '.tsx', '.json', '.md', '.py']);
 
 const PAL = palette().byHex;
@@ -33,6 +33,14 @@ const LIFT = C.hw.light.toUpperCase(); // the Hardware accent: text only on an i
 const hex6 = h => { h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return `#${h.slice(0, 6).toUpperCase()}`; };
 const toHex = (r, g, b) => `#${[r, g, b].map(n => Math.round(+n).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 const lineOf = (s, i) => s.slice(0, i).split('\n').length;
+// rgb() / rgba() / hsl() / hsla(), comma or space form, numbers or percentages. The alpha is ignored: a colour is judged opaque.
+const FN_COLOUR = /\b(rgba?|hsla?)\(\s*(-?[\d.]+)(%|deg)?[\s,]+([\d.]+)(%?)[\s,]+([\d.]+)(%?)[^()]*\)/gi;
+const fnHex = m => {
+  if (/^rgb/i.test(m[1])) return toHex(...[[m[2], m[3]], [m[4], m[5]], [m[6], m[7]]].map(([v, u]) => Math.min(255, u === '%' ? +v * 2.55 : +v)));
+  const h = ((+m[2] % 360) + 360) % 360, sat = Math.min(1, +m[4] / 100), l = Math.min(1, +m[6] / 100), a = sat * Math.min(l, 1 - l);
+  const f = n => { const k = (n + h / 30) % 12; return (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255; };
+  return toHex(f(0), f(8), f(4));
+};
 
 export function scan(text, ext) {
   // The text inside <code>…</code> documents a value (a rejected colour, a sister brand); it is never applied.
@@ -47,7 +55,7 @@ export function scan(text, ext) {
     if (m[1].length === 3 && /^\d{3}$/.test(m[1]) && /[?&=]/.test(text.slice(m.index - 3, m.index))) continue;
     colour(m.index, m[0], hex6(m[0]));
   }
-  for (const m of text.matchAll(/rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/gi)) colour(m.index, m[0] + ')', toHex(m[1], m[2], m[3]));
+  for (const m of text.matchAll(FN_COLOUR)) colour(m.index, m[0], fnHex(m));
   if (['.css', '.html', '.htm', '.svg'].includes(ext)) for (const m of text.matchAll(/(?:color|fill|stroke|background(?:-color)?|border(?:-[a-z]+)?)\s*[:=]\s*["']?(black|white)\b/gi)) colour(m.index, m[1], m[1].toLowerCase() === 'white' ? '#FFFFFF' : '#000000');
   // Web app code writes colours with '#'; there an all-digit quoted string is a number ("100000" in a form whitelist,
   // 2026-11-09 false positive), so only the DOCX/ReportLab builders (.mjs/.py) are read for all-digit bare hex.
@@ -59,37 +67,52 @@ export function scan(text, ext) {
   // The Hardware accent is text or mark only on an ink ground (ruled 2026-12-08; it is 1.3:1 on white). A fill under ink
   // text is fine on any ground, so fills are not refused. What is refused, because the checker cannot see the ground:
   //  1. a Tailwind text utility with the accent (`text-hw`, `text-[#C6F135]`, behind any variant). Use `lift-on-ink`;
-  //  2. an inline `color:` set to the accent (style attribute, style object, template string) unless the same line sets an
-  //     ink background;
+  //  2. an inline `color:` set to the accent (style attribute, style object, template string) unless the element's OWN tag
+  //     (or, outside a tag, its own {…} block) sets an ink background. A neighbour on the same line does not count;
   //  3. the mark in the accent (the Lift mark file, a dark lockup, an accent fill/stroke utility, the mark path filled
   //     with the accent) on a tag that does not carry the `on-ink` marker, or that names a light ground;
   //  4. a CSS rule that sets `color:` to the accent unless EVERY selector in its list sits on an ink ground
   //     (`.on-ink` / `.bg-ink`) and the rule itself sets no other background. A comment does not count.
+  // The accent is matched in every written form: rgb(), rgba() and hsl() are turned into hex first (`norm`, same length as
+  // `text`, so positions and line numbers hold).
+  // KNOWN LIMIT — ancestry. This is a text checker; it reads one tag or one rule and cannot see parents. So it passes
+  // `<div class="bg-white"><img class="on-ink" src="mark-lift.svg"></div>` and a `.on-ink` rule used inside a white
+  // parent. `on-ink` is a promise made by the author; a reviewer checks the ground in the rendered page.
+  const norm = text.replace(FN_COLOUR, (...a) => fnHex(a).padEnd(a[0].length));
   const LIFT_V = `(?:${LIFT}|var\\(--(?:color-)?(?:hw|lift|lime)\\))`, INK_V = `(?:${C.ink}|${C.ink2}|var\\(--(?:color-)?ink-?2?\\)|transparent|none|inherit)`;
   const LIGHT_GROUND = /(?<![\w-])bg-(?:white|air|hw-tint|hairline)(?![\w-])/, ON_INK = /(?<![\w.-])on-ink(?![\w-])/;
-  const tagAt = i => { const a = text.lastIndexOf('<', i), b = text.indexOf('>', i); return a < 0 ? text.slice(Math.max(0, i - 200), i + 200) : text.slice(a, b < 0 ? i + 200 : b + 1); };
-  const lineAt = i => text.slice(text.lastIndexOf('\n', i) + 1, (text.indexOf('\n', i) + 1 || text.length + 1) - 1);
+  const tagAt = i => { const a = norm.lastIndexOf('<', i), b = norm.indexOf('>', i); return a < 0 ? norm.slice(Math.max(0, i - 200), i + 200) : norm.slice(a, b < 0 ? i + 200 : b + 1); };
+  const lineAt = i => norm.slice(norm.lastIndexOf('\n', i) + 1, (norm.indexOf('\n', i) + 1 || norm.length + 1) - 1);
+  // The element's own tag when the position is inside one; else the nearest {…} block around it; else the line.
+  const ownScope = i => {
+    const a = norm.lastIndexOf('<', i);
+    if (a >= 0 && /^<[a-zA-Z]/.test(norm.slice(a, a + 2)) && !norm.slice(a, i).replace(/=>/g, '').includes('>')) { const b = norm.indexOf('>', i); return norm.slice(a, b < 0 ? i + 200 : b + 1); }
+    const o = norm.lastIndexOf('{', i), c = norm.indexOf('}', i);
+    if (o >= 0 && c >= 0 && !norm.slice(o, i).includes('}')) return norm.slice(o, c + 1);
+    return lineAt(i);
+  };
+  const INK_BG = new RegExp(`background(?:-color|Color)?\\s*:\\s*["'\`]?\\s*(?:${C.ink}|${C.ink2})|(?<![\\w-])bg-ink(?![\\w-])`, 'i');
   const lift = (i, value, why) => out.push({ line: lineOf(text, i), kind: 'colour', value, why });
   if (['.tsx', '.jsx', '.ts', '.js', '.mjs', '.html', '.htm'].includes(ext)) {
-    for (const m of text.matchAll(new RegExp(`(?<![\\w-])(?:[a-z-]+:)*text-(?:hw(?:\\/\\d+)?|\\[(?:color:)?${LIFT_V}\\](?:\\/\\d+)?)(?![\\w-])`, 'gi')))
+    for (const m of norm.matchAll(new RegExp(`(?<![\\w-])(?:[a-z-]+:)*text-(?:hw(?:\\/\\d+)?|\\[(?:color:)?${LIFT_V} *\\](?:\\/\\d+)?)(?![\\w-])`, 'gi')))
       lift(m.index, m[0], 'accent as text on an unknown ground — use lift-on-ink (it resolves only on an ink ground)');
-    for (const m of text.matchAll(new RegExp(`(?<![-\\w])color\\s*:\\s*["'\`]?\\s*${LIFT_V}`, 'gi')))
-      if (!new RegExp(`background(?:-color|Color)?\\s*:\\s*["'\`]?\\s*(?:${C.ink}|${C.ink2})`, 'i').test(lineAt(m.index))) {
-        if (['.html', '.htm'].includes(ext) && /<style[\s>]/i.test(text) && !/style\s*=\s*["'][^"']*$/.test(text.slice(text.lastIndexOf('<', m.index), m.index))) continue; // a <style> rule: judged below
-        lift(m.index, m[0], 'accent as inline text colour without an ink background on the same line');
+    for (const m of norm.matchAll(new RegExp(`(?<![-\\w])color\\s*:\\s*["'\`]?\\s*${LIFT_V}`, 'gi')))
+      if (!INK_BG.test(ownScope(m.index))) {
+        if (['.html', '.htm'].includes(ext) && /<style[\s>]/i.test(norm) && !/style\s*=\s*["'][^"']*$/.test(norm.slice(norm.lastIndexOf('<', m.index), m.index))) continue; // a <style> rule: judged below
+        lift(m.index, m[0].trim(), 'accent as inline text colour without an ink background on its own tag');
       }
     const markRe = new RegExp(`mark-lift\\.svg|lockup-[\\w-]+-dark\\.svg|(?<![\\w-])(?:[a-z-]+:)*(?:fill|stroke)-(?:hw|\\[${LIFT_V}\\])(?![\\w-])`, 'gi');
-    for (const m of text.matchAll(markRe)) { const t = tagAt(m.index); if (!/^<[a-zA-Z]/.test(t)) continue; /* a file name in build code, not an element */ if (!ON_INK.test(t) || LIGHT_GROUND.test(t)) lift(m.index, m[0], 'accent mark without an on-ink marker on its tag (or on a light ground)'); }
+    for (const m of norm.matchAll(markRe)) { const t = tagAt(m.index); if (!/^<[a-zA-Z]/.test(t)) continue; /* a file name in build code, not an element */ if (!ON_INK.test(t) || LIGHT_GROUND.test(t)) lift(m.index, m[0], 'accent mark without an on-ink marker on its tag (or on a light ground)'); }
     const P = T.mark.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    for (const m of text.matchAll(new RegExp(`<path\\b[^>]*\\bd=["']${P}["'][^>]*>`, 'g')))
+    for (const m of norm.matchAll(new RegExp(`<path\\b[^>]*\\bd=["']${P}["'][^>]*>`, 'g')))
       if (new RegExp(`fill=["']${LIFT}["']`, 'i').test(m[0]) && !ON_INK.test(m[0])) lift(m.index, 'mark path fill=' + LIFT, 'accent mark without an on-ink marker on its tag');
   }
   if (['.css', '.html', '.htm'].includes(ext)) {
-    const css = text.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '));
+    const css = norm.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '));
     for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
       const d = m[2].match(new RegExp(`(?<![-\\w])color\\s*:\\s*${LIFT_V}`, 'i'));
       if (!d) continue;
-      const sels = m[1].replace(/^[\s\S]*[>;]/, '').split(',').map(x => x.trim()).filter(Boolean);
+      const sels = m[1].replace(/^[\s\S]*<[^<>]*>/, '').replace(/^[\s\S]*;/, '').split(',').map(x => x.trim()).filter(Boolean);
       const grounded = sels.length && sels.every(x => /\.(?:on-ink|bg-ink)(?![\w-])/.test(x));
       const otherBg = new RegExp(`background(?:-color)?\\s*:(?!\\s*${INK_V})`, 'i').test(m[2]);
       if (!grounded || otherBg) lift(m.index + m[0].indexOf(d[0]), d[0], !grounded ? 'accent as text: every selector must sit on an ink ground (.on-ink / .bg-ink)' : 'accent as text in a rule that sets a non-ink background');
@@ -131,6 +154,13 @@ export function scan(text, ext) {
   if (['.tsx', '.jsx', '.ts', '.js', '.html', '.htm'].includes(ext))
     for (const m of text.matchAll(/(?<![\w-])(?:bg|text|border(?:-[trblxy])?|from|to|via|ring|fill|stroke|divide|outline|decoration|shadow|accent|caret|placeholder)-(?:(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}|black)(?![\w-])/g))
       out.push({ line: lineOf(text, m.index), kind: 'colour', value: m[0], why: 'Tailwind palette class, not a token — use the theme token (ink, sub, rule, hairline, hw, danger, caution …)' });
+  // A JSX style object is CSS in camelCase: `style={{ color: "red", fontFamily: "Arial" }}` passed unseen before 2026-12-09.
+  if (['.tsx', '.jsx'].includes(ext)) for (const o of text.matchAll(/style=\{\{([^{}]*)\}\}/g)) {
+    for (const m of o[1].matchAll(/fontFamily\s*:\s*(["'`])([^"'`]+)\1/g)) stack(o.index, m[2]);
+    for (const m of o[1].matchAll(/(?:[cC]olor|background|fill|stroke)\s*:\s*(["'`])\s*([a-zA-Z]+)\s*\1/g))
+      if (/^(?:white|black)$/i.test(m[2])) colour(o.index, m[2], m[2].toLowerCase() === 'white' ? '#FFFFFF' : '#000000');
+      else if (!/^(?:inherit|initial|unset|transparent|none|currentcolor)$/i.test(m[2])) out.push({ line: lineOf(text, o.index), kind: 'colour', value: m[2], why: 'a CSS colour name is not a token' });
+  }
   // ReportLab and friends name fonts by file: Inter-Bold.ttf. Compare the family part with the token families, spaces removed.
   if (ext === '.py') for (const m of text.matchAll(/["']([A-Za-z]+)-(?:\d{3}|wdth\d+-\d{3}|Regular|Bold|Medium|SemiBold|Light|Italic|Thin|ExtraBold|Black)\w*\.ttf["']/g))
     if (![...FAM].some(f => f.replace(/\s+/g, '') === m[1].toLowerCase())) out.push({ line: lineOf(text, m.index), kind: 'font', value: m[1], why: 'font file is not a token family' });
@@ -148,6 +178,11 @@ function walk(root, base = root, acc = []) {
 }
 
 function selftest() {
+  // The accent in the function forms, derived from the token so the cases follow a token change.
+  const [lr, lg, lb] = [1, 3, 5].map(i => parseInt(C.hw.light.slice(i, i + 2), 16)), LIFT_RGB = `rgb(${lr},${lg},${lb})`;
+  const mx = Math.max(lr, lg, lb) / 255, mn = Math.min(lr, lg, lb) / 255, ll = (mx + mn) / 2, dd = mx - mn, ss = dd / (1 - Math.abs(2 * ll - 1));
+  const hh = 60 * (mx === lr / 255 ? ((lg - lb) / 255 / dd + 6) % 6 : mx === lg / 255 ? (lb - lr) / 255 / dd + 2 : (lr - lg) / 255 / dd + 4);
+  const LIFT_HSL = `hsl(${hh.toFixed(2)} ${(ss * 100).toFixed(2)}% ${(ll * 100).toFixed(2)}%)`;
   const cases = [
     ['clean CSS', '.css', `a{color:${C.ink};font-family:"Archivo","Noto Sans SC","PingFang SC",sans-serif;background:#fff}`, 0],
     ['double-quoted off-token font', '.css', 'a{font-family:"Inter",sans-serif}', 1],
@@ -210,6 +245,19 @@ function selftest() {
     ['py font file off-token', '.py', 'TTFont("Inter", os.path.join(D, "Inter-Regular.ttf"))', 1],
     ['py font file retired, numeric name', '.py', 'TTFont("Plex", os.path.join(D, "IBMPlexSans-400.ttf"))', 1],
     ['py font file on-token', '.py', 'TTFont("A", os.path.join(D, "Archivo-wdth125-700.ttf")); TTFont("M", "JetBrainsMono-500.ttf")', 0],
+    // 2026-12-09 round 2: the accent written as rgb()/rgba()/hsl(), a ground borrowed from a neighbour, the child combinator, JSX style objects.
+    ['accent as rgb() text on white', '.ts', 'const html = `<td style="color:' + LIFT_RGB + ';background:#FFFFFF">x</td>`;', 1],
+    ['accent as rgba() text in a CSS rule', '.css', `.x{color:${LIFT_RGB.replace('rgb(', 'rgba(').replace(')', ', .9)')}}`, 1],
+    ['accent as hsl() text in a CSS rule', '.css', `.x{color:${LIFT_HSL}}`, 1],
+    ['accent as rgb() in an arbitrary Tailwind value', '.tsx', `<p className="bg-white text-[${LIFT_RGB}]">`, 1],
+    ['off-token hsl() colour', '.css', 'a{color:hsl(210 50% 40%)}', 1],
+    ['ink background on a sibling cell of the same line', '.ts', 'const html = `<tr><td style="background:' + C.ink + '">a</td><td style="color:' + C.hw.light + '">b</td></tr>`;', 1],
+    ['ink background in another object of the same line', '.tsx', `const a = { background: "${C.ink}" }, b = { color: "${C.hw.light}" };`, 1],
+    ['accent on ink through a child combinator', '.css', `.on-ink > .title { color:${C.hw.light} }`, 0],
+    ['JSX style object with an off-token font', '.tsx', '<p style={{ fontFamily: "Arial" }}>', 1],
+    ['JSX style object with a CSS colour name', '.tsx', '<p style={{ color: "red", fontFamily: "Arial" }}>', 2],
+    ['accent as rgb() text on its own ink background', '.ts', 'const html = `<td style="background:' + C.ink + ';color:' + LIFT_RGB + '">x</td>`;', 0],
+    ['JSX style object with token values', '.tsx', '<p style={{ fontFamily: "var(--font-mono)", color: "var(--color-ink)" }}>', 0],
   ];
   let bad = 0;
   for (const [name, ext, src, want] of cases) { const got = scan(src, ext).length; const ok = want === 0 ? got === 0 : got >= want; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${got} finding(s), want ${want === 0 ? 0 : `>= ${want}`}`); }
@@ -235,6 +283,6 @@ if (!args.includes('--no-design')) {
   catch (e) { design = `STALE — ${String(e.stderr || e.message).trim()}`; findings++; }
 }
 console.log(`\nbrand-check: ${files} files in ${roots.length} root(s) · palette ${PAL.size} colours · ${FAM.size} families · DESIGN.md ${design}`);
-console.log(`not scanned: brand-check.mjs (its selftest fixtures are wrong on purpose) · records: review/ ·breeze-*-2026-07-29.html · PLAN · BRIEF · DESIGN (regions checked separately) · tokens.json · dot-dirs · binaries (.docx/.png/.pdf)`);
+console.log(`not scanned: brand-check.mjs (its selftest fixtures are wrong on purpose) · records: review/ · kit/v*-history/ · breeze-*-2026-07-29.html · PLAN · BRIEF · DESIGN (regions checked separately) · tokens.json · dot-dirs · binaries (.docx/.png/.pdf)`);
 console.log(findings ? `FAIL ${findings} finding(s)` : 'OK no off-token colours or fonts');
 process.exit(findings ? 1 : 0);
