@@ -769,7 +769,7 @@ export default function Home() {
           <div className="grid grid-cols-2 sm:grid-cols-[1.6fr_1fr_1fr_1fr] gap-x-6 gap-y-9 sm:gap-10">
             <div className="col-span-2 sm:col-span-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/lockup-hw-en-dark.svg" alt="BREEZE" width={172} height={42} className="h-[42px] w-auto" />
+              <img src="/brand/lockup-hw-en-dark.svg" alt="BREEZE" width={172} height={42} className="on-ink h-[42px] w-auto" />
               <p className="mt-[18px] max-w-[26ch]">
                 Hardware engineering, globally delivered.
               </p>

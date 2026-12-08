@@ -111,12 +111,13 @@ h2 {
   color: var(--color-ink);
 }
 
-/* Keyboard focus: ink on light grounds, Lift on ink. Never Lift on a light ground. */
+/* Keyboard focus: the ring is drawn outside the element, so its colour follows the ground the element sits on,
+   not the element. Ink on light grounds (15:1 on Air), Lift on ink (11:1). An ink button on Air takes the ink ring. */
 :focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
-.bg-ink :focus-visible, .on-ink :focus-visible, .bg-ink:focus-visible { outline-color: var(--color-hw); }
+.bg-ink :focus-visible, .on-ink :focus-visible { outline-color: var(--color-hw); }
 
 /* FAQ disclosure marker */
 details > summary { list-style: none; cursor: pointer; }

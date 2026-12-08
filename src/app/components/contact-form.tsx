@@ -2,8 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 
-const field =
-  "w-full bg-transparent text-white placeholder:text-label-dark border border-rule-dark rounded-[3px] px-3.5 py-3 text-base focus:border-hw transition-colors";
+const fieldBase =
+  "w-full text-white placeholder:text-label-dark border border-label-dark rounded-[3px] px-3.5 py-3 text-base focus:border-hw transition-colors";
+const field = `${fieldBase} bg-transparent`;
+// A select paints its option list with its own background, so it takes ink, not transparent.
+const selectField = `${fieldBase} bg-ink`;
 const label = "block font-mono text-xs tracking-[0.04em] text-sub-dark mb-[7px]";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string };
@@ -60,7 +63,7 @@ export function ContactForm() {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label htmlFor="volume" className={label}>Estimated volume</label>
-          <select id="volume" name="volume" className={`${field} bg-ink`} defaultValue="">
+          <select id="volume" name="volume" className={selectField} defaultValue="">
             <option value="">Select</option>
             <option value="100">~100 units</option>
             <option value="1000">~1,000 units</option>
@@ -70,7 +73,7 @@ export function ContactForm() {
         </div>
         <div>
           <label htmlFor="stage" className={label}>Current stage</label>
-          <select id="stage" name="stage" className={`${field} bg-ink`} defaultValue="">
+          <select id="stage" name="stage" className={selectField} defaultValue="">
             <option value="">Select</option>
             <option value="idea">Idea</option>
             <option value="design">Design</option>
@@ -81,7 +84,7 @@ export function ContactForm() {
       </div>
       <div>
         <label htmlFor="aiStage" className={label}>How far have AI tools taken the hardware? (optional)</label>
-        <select id="aiStage" name="aiStage" className={`${field} bg-ink`} defaultValue="">
+        <select id="aiStage" name="aiStage" className={selectField} defaultValue="">
           <option value="">Select</option>
           <option value="none">Haven&apos;t used AI on the hardware</option>
           <option value="concept-renders">Concept renders</option>

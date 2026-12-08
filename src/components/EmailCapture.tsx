@@ -64,7 +64,7 @@ export default function EmailCapture({ tool, buildData }: EmailCaptureProps) {
             if (status === "error") setStatus("idle");
           }}
           required
-          className="flex-1 bg-white/10 border border-white/20 text-white placeholder:text-sub-dark rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-hw focus:ring-1 focus:ring-hw transition-colors"
+          className="flex-1 bg-white/10 border border-label-dark text-white placeholder:text-sub-dark rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-hw focus:ring-1 focus:ring-hw transition-colors"
         />
         <button
           type="submit"

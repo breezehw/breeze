@@ -166,7 +166,7 @@ export default function NreSimulator() {
                     cat.options.map((opt) => (
                       <tr key={`${cat.id}-${opt.id}`} className="border-t border-rule">
                         <td className="px-5 py-3 text-ink font-medium whitespace-nowrap">
-                          {cat.label}
+                          {cat.icon} {cat.label}
                         </td>
                         <td className="px-5 py-3 text-sub">{opt.label}</td>
                         <td className="px-5 py-3 text-sub whitespace-nowrap">${opt.low.toLocaleString()}</td>
@@ -284,7 +284,7 @@ export default function NreSimulator() {
                         className="flex justify-between text-sm gap-2"
                       >
                         <span className="text-sub-dark truncate">
-                          {item.label}
+                          {item.icon} {item.label}
                         </span>
                         <span className="font-medium shrink-0">
                           {fmtK(item.mid)}

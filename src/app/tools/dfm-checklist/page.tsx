@@ -157,12 +157,12 @@ export default function DfmChecklist() {
                     return (
                       <div
                         key={item.id}
-                        className={`border bg-white transition-colors ${
+                        className={`border transition-colors ${
                           state === "pass"
                             ? "border-ink bg-hw-tint"
                             : state === "fail"
                             ? "border-danger bg-white"
-                            : "border-rule"
+                            : "border-rule bg-white"
                         }`}
                       >
                         <div className="p-4">
