@@ -52,9 +52,17 @@ h2 {
   font-stretch: 118%;
   font-variation-settings: "wdth" 118;
   font-weight: 700;
-  letter-spacing: -0.012em;
-  line-height: 1.08;
   text-wrap: balance;
+}
+/* Leading and tracking are defaults only: a headline that sets its own leading-* or tracking-* keeps it.
+   (Unlayered rules beat utilities, so the default steps aside by selector instead.) */
+h1:not([class*="leading-"]),
+h2:not([class*="leading-"]) {
+  line-height: 1.08;
+}
+h1:not([class*="tracking-"]),
+h2:not([class*="tracking-"]) {
+  letter-spacing: -0.012em;
 }
 @media (max-width: 860px) {
   h1,
@@ -119,9 +127,11 @@ h2 {
 }
 .bg-ink :focus-visible, .on-ink :focus-visible { outline-color: var(--color-hw); }
 
-/* FAQ disclosure marker */
-details > summary { list-style: none; cursor: pointer; }
-details > summary::-webkit-details-marker { display: none; }
+/* Disclosures keep the browser's marker. A summary that draws its own asks for none with list-none. */
+details > summary { cursor: pointer; }
+details > summary.list-none::-webkit-details-marker { display: none; }
+/* Inside a clipped box (overflow-hidden) an outside ring is cut off, so the summary draws its ring inside itself. */
+.overflow-hidden > details > summary:focus-visible { outline-offset: -2px; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
