@@ -1139,7 +1139,7 @@ def generate_portrait_kit():
     for idx, (title, desc) in enumerate(DFM_PITFALLS):
         c.setFillColor(TEAL if idx < 5 else Color(TEAL_R, TEAL_G, TEAL_B, 0.7))
         c.circle(MARGIN + 12, y + 2, 11, fill=1, stroke=0)
-        c.setFillColor(WHITE)
+        c.setFillColor(INK)
         c.setFont(SANS_BOLD, 10)
         c.drawCentredString(MARGIN + 12, y - 1, str(idx + 1))
 
