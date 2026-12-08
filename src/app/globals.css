@@ -54,6 +54,7 @@ h2 {
   font-weight: 700;
   letter-spacing: -0.012em;
   line-height: 1.08;
+  text-wrap: balance;
 }
 @media (max-width: 860px) {
   h1,
@@ -120,3 +121,8 @@ h2 {
 /* FAQ disclosure marker */
 details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: 0.01ms !important; }
+}

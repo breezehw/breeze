@@ -383,7 +383,7 @@ export default function BomEstimator() {
                 </>
               )}
 
-              <p className="text-[10px] text-sub-dark leading-relaxed">
+              <p className="text-xs text-sub-dark leading-relaxed">
                 Estimates based on Shenzhen wholesale pricing (LCSC, JLC PCB).
                 Actual costs vary by component availability, custom
                 requirements, and market conditions. Contact us for a precise

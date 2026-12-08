@@ -386,7 +386,7 @@ export default function CertNavigator() {
                   </p>
                 </div>
                 <EmailCapture tool="cert-navigator" buildData={buildReportData} />
-                <p className="text-[10px] text-sub-dark leading-relaxed">
+                <p className="text-xs text-sub-dark leading-relaxed">
                   We handle the full certification process — lab coordination,
                   documentation, and submissions.
                 </p>

@@ -346,7 +346,7 @@ export default function NreSimulator() {
                 </>
               )}
 
-              <p className="text-[10px] text-sub-dark leading-relaxed">
+              <p className="text-xs text-sub-dark leading-relaxed">
                 Estimates based on Shenzhen engineering service rates. Actual
                 costs depend on complexity, timeline, and specific requirements.
                 Breeze fees are a monthly management fee; third-party costs are

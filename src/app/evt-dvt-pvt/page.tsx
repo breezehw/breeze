@@ -68,7 +68,7 @@ export default function EvtDvtPvt() {
           </h1>
         </header>
 
-        <section className="bg-white border border-rule border-l-[3px] border-l-ink p-5 sm:p-6 mb-8">
+        <section className="bg-white border border-rule border-t-[1.5px] border-t-ink p-5 sm:p-6 mb-8">
           <h2 className="text-sm font-semibold text-ink mb-2">Short answer</h2>
           <p className="text-[15px] text-sub leading-relaxed">
             EVT proves the technology works. DVT proves the design survives real use and is ready
@@ -156,7 +156,7 @@ export default function EvtDvtPvt() {
                 </tbody>
               </table>
             </div>
-            <div className="border-l-[3px] border-caution bg-white border-y border-r border-y-rule border-r-rule px-4 py-3 mb-4">
+            <div className="bg-white border border-caution px-4 py-3 mb-4">
               <p className="text-sm text-sub leading-relaxed">
                 <span className="font-semibold text-ink">{STOP_LABEL[s.name]}</span>
                 {pretty(s.stopIf)}

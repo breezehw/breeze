@@ -369,7 +369,7 @@ export default function DfmChecklist() {
                 </>
               )}
 
-              <p className="text-[10px] text-sub-dark leading-relaxed">
+              <p className="text-xs text-sub-dark leading-relaxed">
                 This checklist covers common AI hardware DFM issues. Your
                 specific design may have additional requirements. Contact us for
                 a comprehensive review.

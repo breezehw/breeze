@@ -62,7 +62,7 @@ export default function AiDesignToFactory() {
           </h1>
         </header>
 
-        <section className="bg-white border border-rule border-l-[3px] border-l-ink p-5 sm:p-6 mb-8">
+        <section className="bg-white border border-rule border-t-[1.5px] border-t-ink p-5 sm:p-6 mb-8">
           <h2 className="text-sm font-semibold text-ink mb-2">Short answer</h2>
           <p className="text-[15px] text-sub leading-relaxed">
             AI tools can now draw CAD models, schematics, board layouts and firmware that open cleanly
