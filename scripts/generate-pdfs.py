@@ -18,44 +18,44 @@ from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-# --- Font Registration (Breeze VI type tokens: IBM Plex Sans 400/600 + Plex Mono 400) ---
-# Owner of the type tokens: digital-me data/brand/breeze/tokens.json. Fonts are OFL-1.1 (assets/fonts/OFL-IBM-Plex.txt).
+# --- Font Registration (type tokens: Archivo 400/600 + JetBrains Mono 400) ---
+# The type tokens are vendored in brand/tokens.json. Fonts are OFL-1.1 (assets/fonts/OFL-*.txt).
 _FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "fonts")
 
 def _register_fonts():
-    """Register the Plex faces. A missing file stops the build: a silent Helvetica fallback ships an off-brand PDF."""
+    """Register the token faces. A missing file stops the build: a silent Helvetica fallback ships an off-brand PDF."""
     faces = {
-        "IBMPlexSans": "IBMPlexSans-400.ttf",
-        "IBMPlexSans-SemiBold": "IBMPlexSans-600.ttf",
-        "IBMPlexMono": "IBMPlexMono-400.ttf",
+        "Archivo": "Archivo-400.ttf",
+        "Archivo-SemiBold": "Archivo-600.ttf",
+        "JetBrainsMono": "JetBrainsMono-400.ttf",
     }
     for name, fn in faces.items():
         path = os.path.join(_FONT_DIR, fn)
         if not os.path.exists(path):
             sys.exit(f"[error] font file missing: {path}")
         pdfmetrics.registerFont(TTFont(name, path))
-    return ("IBMPlexSans", "IBMPlexSans-SemiBold", "IBMPlexMono")
+    return ("Archivo", "Archivo-SemiBold", "JetBrainsMono")
 
 SANS, SANS_BOLD, MONO = _register_fonts()
 
-# --- Brand Colors (Breeze VI tokens v0.2.0-r4; owner: digital-me data/brand/breeze/tokens.json) ---
+# --- Brand Colors (tokens v0.3.0, vendored in brand/tokens.json) ---
 # House rules: the Hardware accent (TEAL) is never a text colour. Text is INK on light grounds and WHITE on ink
 # grounds; a TEAL fill carries INK text; small text on ink is SUB_DARK. The light ground is white.
 # NAVY / DEEP_NAVY keep their names for the drawing code below and now both hold ink.
-TEAL_R, TEAL_G, TEAL_B = 0x2D/255, 0xD4/255, 0xA8/255
-INK_R, INK_G, INK_B = 0x1B/255, 0x25/255, 0x28/255
-HAIR_R, HAIR_G, HAIR_B = 0xE8/255, 0xEC/255, 0xEF/255
-TEAL = HexColor("#2DD4A8")
-INK = HexColor("#1B2528")
+TEAL_R, TEAL_G, TEAL_B = 0xC6/255, 0xF1/255, 0x35/255
+INK_R, INK_G, INK_B = 0x10/255, 0x1B/255, 0x33/255
+HAIR_R, HAIR_G, HAIR_B = 0xE7/255, 0xEB/255, 0xF2/255
+TEAL = HexColor("#C6F135")
+INK = HexColor("#101B33")
 NAVY = INK
 DEEP_NAVY = INK
 LIGHT_TEAL = Color(TEAL_R, TEAL_G, TEAL_B, alpha=0.10)
-SLATE = HexColor("#5C6E70")
-SUB_DARK = HexColor("#A7B4B5")
-BODY = HexColor("#3A4E50")
-LABEL = HexColor("#8A9B9D")  # large or decorative text only (step numerals)
+SLATE = HexColor("#46526E")
+SUB_DARK = HexColor("#B4BED3")
+BODY = HexColor("#46526E")
+LABEL = HexColor("#5E6984")  # large or decorative text only (step numerals)
 DANGER = HexColor("#B42318")  # problem markers; the site's XIcon uses the same token
-HAIRLINE = HexColor("#E8ECEF")
+HAIRLINE = HexColor("#E7EBF2")
 PANEL = Color(HAIR_R, HAIR_G, HAIR_B, alpha=0.40)
 WHITE = white
 
