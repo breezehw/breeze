@@ -32,9 +32,9 @@ const ARTICLE_JSONLD = {
   },
 };
 
-const h2 = "text-2xl font-semibold text-ink mt-14 mb-4";
-const p = "text-[15px] text-body leading-relaxed mb-4";
-const a = "text-ink underline decoration-hw decoration-2 underline-offset-4 font-medium";
+const h2 = "text-[23px] sm:text-[28px] text-ink mt-14 mb-4 pt-5 border-t-[1.5px] border-ink";
+const p = "text-base text-sub leading-relaxed mb-4";
+const a = "text-ink underline decoration-hw decoration-[3px] underline-offset-4 font-semibold hover:bg-hw";
 
 function Cite({ s }: { s: Source }) {
   return (
@@ -54,17 +54,17 @@ export default function AiDesignToFactory() {
       <Nav />
       <main className="max-w-3xl mx-auto px-6 py-12">
         <header className="mb-8">
-          <p className="text-xs uppercase tracking-wider text-ink font-semibold mb-2">
+          <p className="eyebrow mb-3">
             Guide · November 2026
           </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-ink leading-tight">
+          <h1 className="text-[32px] sm:text-[44px] text-ink tracking-[-0.02em]">
             What to check before an AI-made hardware design goes to a factory
           </h1>
         </header>
 
-        <section className="rounded-xl bg-panel border border-hairline p-5 mb-8">
+        <section className="bg-white border border-rule border-l-[3px] border-l-ink p-5 sm:p-6 mb-8">
           <h2 className="text-sm font-semibold text-ink mb-2">Short answer</h2>
-          <p className="text-[15px] text-body leading-relaxed">
+          <p className="text-[15px] text-sub leading-relaxed">
             AI tools can now draw CAD models, schematics, board layouts and firmware that open cleanly
             and pass automated checks. They are still weak where only the physical world has the
             answer: heat inside the enclosure, how parts fit, whether a mold can be built, whether
@@ -90,16 +90,16 @@ export default function AiDesignToFactory() {
         <div className="overflow-x-auto -mx-6 px-6 mb-4">
           <table className="w-full text-sm border-collapse min-w-[640px]">
             <thead>
-              <tr className="text-left text-ink border-b border-hairline">
+              <tr className="text-left border-b-[1.5px] border-ink">
                 <th className="py-2 pr-3 font-semibold">Step</th>
                 <th className="py-2 pr-3 font-semibold">Works for</th>
                 <th className="py-2 pr-3 font-semibold">Breaks on</th>
-                <th className="py-2 font-semibold">Source</th>
+                <th className="py-2.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-label">Source</th>
               </tr>
             </thead>
             <tbody>
               {WHERE_AI_IS.map((r) => (
-                <tr key={r.step} className="align-top border-b border-hairline text-body">
+                <tr key={r.step} className="align-top border-b border-rule text-sub">
                   <td className="py-2 pr-3 font-medium text-ink">{r.step}</td>
                   <td className="py-2 pr-3">{r.works}</td>
                   <td className="py-2 pr-3">{r.breaks}</td>
@@ -188,7 +188,7 @@ export default function AiDesignToFactory() {
             {layer.groups.map((g, gi) => (
               <div key={g.name ?? gi} className="mb-5">
                 {g.name && (
-                  <p className="text-xs uppercase tracking-wider text-sub font-semibold mb-2">
+                  <p className="eyebrow mb-2">
                     {g.name}
                   </p>
                 )}
@@ -197,9 +197,9 @@ export default function AiDesignToFactory() {
                     <li key={it.title} className="flex gap-3">
                       <span
                         aria-hidden="true"
-                        className="mt-1 h-4 w-4 shrink-0 rounded border border-hairline"
+                        className="mt-1 h-4 w-4 shrink-0 rounded border border-rule"
                       />
-                      <span className="text-[15px] text-body leading-relaxed">
+                      <span className="text-[15px] text-sub leading-relaxed">
                         <span className="font-medium text-ink">{it.title}</span>
                         {it.detail && <> {it.detail}</>}
                         {it.source && (
@@ -222,9 +222,9 @@ export default function AiDesignToFactory() {
           <table className="w-full text-sm border-collapse">
             <tbody>
               {HANDOFF.map((r) => (
-                <tr key={r.item} className="align-top border-b border-hairline">
+                <tr key={r.item} className="align-top border-b border-rule">
                   <td className="py-2 pr-4 font-medium text-ink whitespace-nowrap">{r.item}</td>
-                  <td className="py-2 text-body">{r.send}</td>
+                  <td className="py-2 text-sub">{r.send}</td>
                 </tr>
               ))}
             </tbody>
@@ -232,7 +232,7 @@ export default function AiDesignToFactory() {
         </div>
 
         <h2 className={h2}>Free tools for each layer</h2>
-        <ul className="list-disc pl-5 space-y-2 text-[15px] text-body mb-4">
+        <ul className="list-disc pl-5 space-y-2 text-[15px] text-sub mb-4">
           <li>
             <Link href="/tools/dfm-checklist" className={a}>
               DFM Checklist
@@ -270,7 +270,7 @@ export default function AiDesignToFactory() {
           . Corrections and new failure cases are welcome there as pull requests.
         </p>
 
-        <footer className="mt-12 pt-8 border-t border-hairline">
+        <footer className="mt-12 pt-8 border-t border-rule">
           <p className="text-sm text-sub leading-relaxed">
             Breeze runs prototype-to-production projects for AI hardware teams from Shenzhen, and
             design-for-manufacturing review is part of that work. If you have files drawn with AI

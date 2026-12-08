@@ -19,7 +19,7 @@ function fmtK(n: number): string {
 function CertCard({ cert }: { cert: CertInfo }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-hairline rounded-xl hover:border-hw/30 transition-all">
+    <div className="border border-rule rounded-xl hover:border-ink transition-all">
       <div className="p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
@@ -58,7 +58,7 @@ function CertCard({ cert }: { cert: CertInfo }) {
       </div>
 
       {open && (
-        <div className="px-5 pb-5 space-y-4 border-t border-hairline pt-4">
+        <div className="px-5 pb-5 space-y-4 border-t border-rule pt-4">
           <div>
             <p className="text-xs font-semibold text-ink mb-2">
               Key Requirements
@@ -181,23 +181,23 @@ export default function CertNavigator() {
   }), [selectedFeatures, selectedMarkets, filteredCerts, totalCost, totalTimeline]);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       {/* Nav */}
-      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-hairline">
+      <nav className="sticky top-0 z-50 bg-air/95 backdrop-blur border-b border-rule">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/">
             <Image
-              src="/brand/lockup-a-hw-en-light.svg"
+              src="/brand/lockup-hw-en-light.svg"
               alt="Breeze"
-              width={165}
-              height={32}
+              width={147}
+              height={36}
               unoptimized
-              className="h-8 w-auto"
+              className="h-9 w-auto"
             />
           </Link>
           <Link
             href="/#contact"
-            className="bg-hw text-ink px-4 py-2 rounded-lg text-sm font-semibold hover:bg-hw/90 transition-colors"
+            className="bg-ink text-white px-4 py-2 rounded-[3px] text-sm font-semibold hover:bg-ink-2 transition-colors"
           >
             Get in Touch
           </Link>
@@ -209,11 +209,11 @@ export default function CertNavigator() {
         <div className="mb-10">
           <Link
             href="/tools"
-            className="text-sm text-sub hover:text-ink mb-4 inline-block"
+            className="font-mono text-[13px] text-sub hover:text-ink hover:underline mb-5 inline-block"
           >
             ← Back to Tools
           </Link>
-          <h1 className="text-3xl md:text-4xl font-semibold text-ink">
+          <h1 className="text-[32px] md:text-[48px] text-ink tracking-[-0.02em]">
             Certification Navigator
           </h1>
           <p className="mt-3 text-lg text-sub max-w-2xl">
@@ -224,9 +224,9 @@ export default function CertNavigator() {
         </div>
 
         {/* Static reference table — crawlable cert matrix for LLMs/search engines */}
-        <section className="mb-12 border border-hairline rounded-xl overflow-hidden">
+        <section className="mb-12 border border-rule rounded-xl overflow-hidden">
           <details>
-            <summary className="cursor-pointer px-5 py-4 bg-panel hover:bg-hairline text-sm font-semibold text-ink">
+            <summary className="cursor-pointer px-5 py-4 bg-air hover:bg-rule text-sm font-semibold text-ink">
               📋 Reference: full certification cost &amp; timeline matrix (2026)
             </summary>
             <div className="overflow-x-auto">
@@ -234,7 +234,7 @@ export default function CertNavigator() {
                 <caption className="sr-only">
                   Consumer AI hardware certification cost, lead time, and region matrix for FCC, CE, UKCA, RCM, CCC, SRRC, MIC, ISED, UN38.3, and UL.
                 </caption>
-                <thead className="bg-panel">
+                <thead className="bg-air">
                   <tr className="text-left text-xs text-sub uppercase tracking-wide">
                     <th className="px-5 py-3">Cert</th>
                     <th className="px-5 py-3">Region</th>
@@ -246,11 +246,11 @@ export default function CertNavigator() {
                 </thead>
                 <tbody>
                   {certifications.map((c) => (
-                    <tr key={c.id} className="border-t border-hairline">
+                    <tr key={c.id} className="border-t border-rule">
                       <td className="px-5 py-3 text-ink font-medium whitespace-nowrap">
                         {c.flag} {c.name}
                       </td>
-                      <td className="px-5 py-3 text-body">{c.region}</td>
+                      <td className="px-5 py-3 text-sub">{c.region}</td>
                       <td className="px-5 py-3 text-sub">
                         {c.required ? "Yes" : "Conditional"}
                       </td>
@@ -267,7 +267,7 @@ export default function CertNavigator() {
                   ))}
                 </tbody>
               </table>
-              <p className="px-5 py-3 text-xs text-sub bg-panel leading-relaxed">
+              <p className="px-5 py-3 text-xs text-sub bg-air leading-relaxed">
                 Most consumer AI hardware needs FCC (US) + CE/RED (EU) + UN38.3 (battery transport) at minimum.
                 CCC applies only to specific product categories in China — many AI wearables are exempt.
                 Most certs can be tested in parallel; SRRC must precede CCC.
@@ -279,7 +279,7 @@ export default function CertNavigator() {
         {/* Filters */}
         <div className="grid md:grid-cols-2 gap-8 mb-12">
           <div>
-            <h3 className="text-sm font-semibold text-ink uppercase tracking-wide mb-3">
+            <h3 className="wide text-lg font-semibold text-ink pb-2.5 mb-3 border-b-[1.5px] border-ink">
               Your device has...
             </h3>
             <div className="flex flex-wrap gap-2">
@@ -289,17 +289,17 @@ export default function CertNavigator() {
                   onClick={() => toggleFeature(feat.id)}
                   className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     selectedFeatures.includes(feat.id)
-                      ? "bg-ink text-white"
-                      : "bg-panel text-sub hover:bg-hairline"
+                      ? "bg-ink text-white border border-ink"
+                      : "bg-white text-sub border border-rule hover:bg-hw-tint"
                   }`}
                 >
-                  {feat.icon} {feat.label}
+                  {feat.label}
                 </button>
               ))}
             </div>
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-ink uppercase tracking-wide mb-3">
+            <h3 className="wide text-lg font-semibold text-ink pb-2.5 mb-3 border-b-[1.5px] border-ink">
               Target markets
             </h3>
             <div className="flex flex-wrap gap-2">
@@ -309,8 +309,8 @@ export default function CertNavigator() {
                   onClick={() => toggleMarket(mkt.id)}
                   className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     selectedMarkets.includes(mkt.id)
-                      ? "bg-ink text-white"
-                      : "bg-panel text-sub hover:bg-hairline"
+                      ? "bg-ink text-white border border-ink"
+                      : "bg-white text-sub border border-rule hover:bg-hw-tint"
                   }`}
                 >
                   {mkt.flag} {mkt.label}

@@ -4,41 +4,45 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+const links = [
+  { href: "/#process", label: "Process" },
+  { href: "/tools", label: "Tools" },
+  { href: "/#why", label: "Why Breeze" },
+  { href: "/faq", label: "FAQ" },
+];
+
 export function Nav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-hairline">
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href="/">
+    <nav className="sticky top-0 z-50 bg-air/95 backdrop-blur border-b border-rule">
+      <div className="max-w-6xl mx-auto px-6 h-16 md:h-[72px] flex items-center justify-between">
+        <Link href="/" className="shrink-0">
           <Image
-            src="/brand/lockup-a-hw-en-light.svg"
+            src="/brand/lockup-hw-en-light.svg"
             alt="Breeze"
-            width={165}
-            height={32}
+            width={147}
+            height={36}
             unoptimized
             priority
-            className="h-8 w-auto"
+            className="h-8 md:h-9 w-auto"
           />
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden sm:flex items-center gap-8 text-sm font-medium text-sub">
-          <Link href="/#process" className="hover:text-ink transition-colors">
-            Process
-          </Link>
-          <Link href="/tools" className="hover:text-ink transition-colors">
-            Tools
-          </Link>
-          <Link href="/#why" className="hover:text-ink transition-colors">
-            Why Breeze
-          </Link>
-          <Link href="/faq" className="hover:text-ink transition-colors">
-            FAQ
-          </Link>
+        <div className="hidden sm:flex items-center gap-8 text-[15px] font-medium text-ink">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="hover:underline decoration-2 underline-offset-[6px]"
+            >
+              {l.label}
+            </Link>
+          ))}
           <Link
             href="/#contact"
-            className="bg-hw text-ink px-4 py-2 rounded-lg text-sm font-semibold hover:bg-hw/90 transition-colors"
+            className="wide bg-ink text-white px-4 py-2.5 rounded-[3px] text-sm font-semibold hover:bg-ink-2 transition-colors"
           >
             Get in Touch
           </Link>
@@ -49,6 +53,7 @@ export function Nav() {
           className="sm:hidden p-2 -mr-2"
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
+          aria-expanded={open}
         >
           <svg
             viewBox="0 0 24 24"
@@ -68,39 +73,21 @@ export function Nav() {
 
       {/* Mobile menu */}
       {open && (
-        <div className="sm:hidden border-t border-hairline bg-white px-6 py-4 space-y-3">
-          <Link
-            href="/#process"
-            onClick={() => setOpen(false)}
-            className="block text-sm font-medium text-sub hover:text-ink"
-          >
-            Process
-          </Link>
-          <Link
-            href="/tools"
-            onClick={() => setOpen(false)}
-            className="block text-sm font-medium text-sub hover:text-ink"
-          >
-            Tools
-          </Link>
-          <Link
-            href="/#why"
-            onClick={() => setOpen(false)}
-            className="block text-sm font-medium text-sub hover:text-ink"
-          >
-            Why Breeze
-          </Link>
-          <Link
-            href="/faq"
-            onClick={() => setOpen(false)}
-            className="block text-sm font-medium text-sub hover:text-ink"
-          >
-            FAQ
-          </Link>
+        <div className="sm:hidden border-t border-rule bg-air px-6 py-4 space-y-1">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={() => setOpen(false)}
+              className="block py-2 text-[15px] font-medium text-ink"
+            >
+              {l.label}
+            </Link>
+          ))}
           <Link
             href="/#contact"
             onClick={() => setOpen(false)}
-            className="block bg-hw text-ink px-4 py-2.5 rounded-lg text-sm font-semibold text-center hover:bg-hw/90 transition-colors"
+            className="wide block mt-2 bg-ink text-white px-4 py-3 rounded-[3px] text-sm font-semibold text-center hover:bg-ink-2 transition-colors"
           >
             Get in Touch
           </Link>

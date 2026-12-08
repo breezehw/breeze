@@ -35,19 +35,19 @@ function buildEmailHtml(tool: string, data: Record<string, unknown>): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="margin:0; padding:0; background:#FFFFFF; font-family:'IBM Plex Sans','Noto Sans SC',sans-serif;">
+<body style="margin:0; padding:0; background:#FFFFFF; font-family:'Archivo','Noto Sans SC',sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF; padding:40px 20px;">
     <tr>
       <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff; border-radius:12px; overflow:hidden;">
+        <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff; border-radius:3px; overflow:hidden;">
           <!-- Header -->
           <tr>
-            <td style="background:#1B2528; padding:32px 40px;">
+            <td style="background:#101B33; padding:32px 40px;">
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td>
                     <span style="font-size:24px; font-weight:600; color:#FFFFFF; letter-spacing:-0.5px;">Breeze</span>
-                    <span style="font-size:14px; color:rgba(255,255,255,0.5); margin-left:8px;">Hardware Engineering</span>
+                    <span style="font-size:14px; color:#B4BED3; margin-left:8px;">Hardware Engineering</span>
                   </td>
                 </tr>
               </table>
@@ -57,18 +57,18 @@ function buildEmailHtml(tool: string, data: Record<string, unknown>): string {
           <!-- Title -->
           <tr>
             <td style="padding:32px 40px 16px;">
-              <h1 style="margin:0; font-size:22px; font-weight:600; color:#1B2528;">Your ${toolName}</h1>
-              <p style="margin:8px 0 0; font-size:14px; color:#5C6E70;">Here's a summary of your selections and estimates.</p>
+              <h1 style="margin:0; font-size:22px; font-weight:600; color:#101B33;">Your ${toolName}</h1>
+              <p style="margin:8px 0 0; font-size:14px; color:#46526E;">Here's a summary of your selections and estimates.</p>
             </td>
           </tr>
 
           <!-- Data Table -->
           <tr>
             <td style="padding:0 40px 32px;">
-              <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E8ECEF; border-radius:8px; overflow:hidden;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #D3D9E4; border-radius:3px; overflow:hidden;">
                 <tr>
-                  <td style="background:#FFFFFF; padding:12px 16px; font-size:12px; font-weight:600; color:#5C6E70; text-transform:uppercase; letter-spacing:0.5px; border-bottom:1px solid #E8ECEF;">Item</td>
-                  <td style="background:#FFFFFF; padding:12px 16px; font-size:12px; font-weight:600; color:#5C6E70; text-transform:uppercase; letter-spacing:0.5px; border-bottom:1px solid #E8ECEF; text-align:right;">Value</td>
+                  <td style="background:#FFFFFF; padding:12px 16px; font-size:12px; font-weight:600; color:#46526E; text-transform:uppercase; letter-spacing:0.5px; border-bottom:1px solid #D3D9E4;">Item</td>
+                  <td style="background:#FFFFFF; padding:12px 16px; font-size:12px; font-weight:600; color:#46526E; text-transform:uppercase; letter-spacing:0.5px; border-bottom:1px solid #D3D9E4; text-align:right;">Value</td>
                 </tr>
 ${rows}
               </table>
@@ -78,11 +78,11 @@ ${rows}
           <!-- CTA -->
           <tr>
             <td style="padding:0 40px 32px;">
-              <table width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF; border-radius:8px; border:1px solid #E8ECEF;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF; border-radius:3px; border:1px solid #D3D9E4;">
                 <tr>
                   <td style="padding:24px;">
-                    <p style="margin:0 0 8px; font-size:16px; font-weight:600; color:#1B2528;">Want a precise quote?</p>
-                    <p style="margin:0; font-size:14px; color:#5C6E70;">Simply reply to this email with your project details and we'll prepare a detailed proposal within 2 business days.</p>
+                    <p style="margin:0 0 8px; font-size:16px; font-weight:600; color:#101B33;">Want a precise quote?</p>
+                    <p style="margin:0; font-size:14px; color:#46526E;">Simply reply to this email with your project details and we'll prepare a detailed proposal within 2 business days.</p>
                   </td>
                 </tr>
               </table>
@@ -91,14 +91,14 @@ ${rows}
 
           <!-- Footer -->
           <tr>
-            <td style="background:#FFFFFF; padding:24px 40px; border-top:1px solid #E8ECEF;">
-              <p style="margin:0; font-size:12px; color:#5C6E70;">
+            <td style="background:#FFFFFF; padding:24px 40px; border-top:1px solid #D3D9E4;">
+              <p style="margin:0; font-size:12px; color:#46526E;">
                 Breeze Hardware Engineering &middot; Your Shenzhen Engineering Partner for AI Hardware
               </p>
               <p style="margin:8px 0 0; font-size:12px;">
-                <a href="https://breezehw.com" style="color:#1B2528; text-decoration:underline;">breezehw.com</a>
+                <a href="https://breezehw.com" style="color:#101B33; text-decoration:underline;">breezehw.com</a>
               </p>
-              <p style="margin:12px 0 0; font-size:11px; color:#5C6E70;">
+              <p style="margin:12px 0 0; font-size:11px; color:#46526E;">
                 These estimates are based on current Shenzhen market pricing and may vary based on specific requirements.
               </p>
             </td>
@@ -198,18 +198,18 @@ function buildRows(tool: string, data: Record<string, unknown>): string {
     .map((r) => {
       if (r.section) {
         return `                <tr>
-                  <td colspan="2" style="background:#FFFFFF; padding:10px 16px; font-size:11px; font-weight:600; color:#1B2528; text-transform:uppercase; letter-spacing:0.5px; border-bottom:1px solid #E8ECEF;">${escapeHtml(r.label)}</td>
+                  <td colspan="2" style="background:#FFFFFF; padding:10px 16px; font-size:11px; font-weight:600; color:#101B33; text-transform:uppercase; letter-spacing:0.5px; border-bottom:1px solid #D3D9E4;">${escapeHtml(r.label)}</td>
                 </tr>`;
       }
       if (r.highlight) {
         return `                <tr>
-                  <td style="padding:14px 16px; font-size:14px; font-weight:600; color:#1B2528; border-bottom:1px solid #E8ECEF; background:#FFFFFF;">${escapeHtml(r.label)}</td>
-                  <td style="padding:14px 16px; font-size:14px; font-weight:600; color:#1B2528; text-align:right; border-bottom:1px solid #E8ECEF; background:#FFFFFF;">${escapeHtml(r.value)}</td>
+                  <td style="padding:14px 16px; font-size:14px; font-weight:600; color:#101B33; border-bottom:1px solid #D3D9E4; background:#FFFFFF;">${escapeHtml(r.label)}</td>
+                  <td style="padding:14px 16px; font-size:14px; font-weight:600; color:#101B33; text-align:right; border-bottom:1px solid #D3D9E4; background:#FFFFFF;">${escapeHtml(r.value)}</td>
                 </tr>`;
       }
       return `                <tr>
-                  <td style="padding:10px 16px; font-size:13px; color:#3A4E50; border-bottom:1px solid #E8ECEF;">${escapeHtml(r.label)}</td>
-                  <td style="padding:10px 16px; font-size:13px; color:#3A4E50; text-align:right; border-bottom:1px solid #E8ECEF;">${escapeHtml(r.value)}</td>
+                  <td style="padding:10px 16px; font-size:13px; color:#46526E; border-bottom:1px solid #D3D9E4;">${escapeHtml(r.label)}</td>
+                  <td style="padding:10px 16px; font-size:13px; color:#46526E; text-align:right; border-bottom:1px solid #D3D9E4;">${escapeHtml(r.value)}</td>
                 </tr>`;
     })
     .join("\n");

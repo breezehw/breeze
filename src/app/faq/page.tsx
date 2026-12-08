@@ -95,10 +95,10 @@ export default function FAQPage() {
       <Nav />
       <main className="max-w-3xl mx-auto px-6 py-12">
         <header className="mb-10">
-          <p className="text-xs uppercase tracking-wider text-ink font-semibold mb-2">
+          <p className="eyebrow mb-3">
             FAQ
           </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-ink leading-tight">
+          <h1 className="text-[32px] sm:text-[44px] text-ink tracking-[-0.02em]">
             Direct answers about Breeze
           </h1>
           <p className="mt-4 text-base text-sub leading-relaxed">
@@ -109,21 +109,21 @@ export default function FAQPage() {
 
         <section className="space-y-8">
           {QAS.map((qa, i) => (
-            <article key={i} className="border-b border-hairline pb-8 last:border-b-0">
+            <article key={i} className="border-b border-rule pb-8 last:border-b-0">
               <h2 className="text-lg sm:text-xl font-semibold text-ink mb-3">
                 {qa.q}
               </h2>
-              <p className="text-[15px] text-body leading-relaxed">{qa.a}</p>
+              <p className="text-[15px] text-sub leading-relaxed">{qa.a}</p>
             </article>
           ))}
         </section>
 
-        <footer className="mt-12 pt-8 border-t border-hairline">
+        <footer className="mt-12 pt-8 border-t border-rule">
           <p className="text-sm text-sub leading-relaxed">
             Question not answered here? Email{" "}
             <a
               href="mailto:hello@breezehw.com"
-              className="text-ink underline decoration-hw decoration-2 underline-offset-4 font-medium"
+              className="text-ink underline decoration-hw decoration-[3px] underline-offset-4 font-semibold hover:bg-hw"
             >
               hello@breezehw.com
             </a>{" "}
@@ -138,43 +138,43 @@ export default function FAQPage() {
             </Link>
             <Link
               href="/tools/nre-simulator"
-              className="px-4 py-2 rounded-lg border border-hairline text-ink font-medium hover:border-hw transition-colors"
+              className="px-4 py-2 rounded-lg border border-rule text-ink font-medium hover:border-ink transition-colors"
             >
               NRE Simulator →
             </Link>
             <Link
               href="/tools/dfm-checklist"
-              className="px-4 py-2 rounded-lg border border-hairline text-ink font-medium hover:border-hw transition-colors"
+              className="px-4 py-2 rounded-lg border border-rule text-ink font-medium hover:border-ink transition-colors"
             >
               DFM Checklist →
             </Link>
             <Link
               href="/tools/cert-navigator"
-              className="px-4 py-2 rounded-lg border border-hairline text-ink font-medium hover:border-hw transition-colors"
+              className="px-4 py-2 rounded-lg border border-rule text-ink font-medium hover:border-ink transition-colors"
             >
               Certification Navigator →
             </Link>
             <Link
               href="/ai-hardware-cost"
-              className="px-4 py-2 rounded-lg border border-hairline text-ink font-medium hover:border-hw transition-colors"
+              className="px-4 py-2 rounded-lg border border-rule text-ink font-medium hover:border-ink transition-colors"
             >
               Cost guide →
             </Link>
             <Link
               href="/evt-dvt-pvt"
-              className="px-4 py-2 rounded-lg border border-hairline text-ink font-medium hover:border-hw transition-colors"
+              className="px-4 py-2 rounded-lg border border-rule text-ink font-medium hover:border-ink transition-colors"
             >
               EVT/DVT/PVT guide →
             </Link>
             <Link
               href="/ai-design-to-factory"
-              className="px-4 py-2 rounded-lg border border-hairline text-ink font-medium hover:border-hw transition-colors"
+              className="px-4 py-2 rounded-lg border border-rule text-ink font-medium hover:border-ink transition-colors"
             >
               AI design → factory guide →
             </Link>
             <a
               href="/breeze-deck.pdf"
-              className="px-4 py-2 rounded-lg border border-hairline text-ink font-medium hover:border-hw transition-colors"
+              className="px-4 py-2 rounded-lg border border-rule text-ink font-medium hover:border-ink transition-colors"
             >
               Read the deck (PDF) →
             </a>

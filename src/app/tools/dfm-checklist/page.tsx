@@ -65,9 +65,9 @@ export default function DfmChecklist() {
       score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : score >= 40 ? "D" : "F";
     const gradeColor =
       score >= 90
-        ? "#2DD4A8"
+        ? "#C6F135"
         : score >= 75
-        ? "#2DD4A8"
+        ? "#C6F135"
         : score >= 60
         ? "#FDB022"
         : "#F97066";
@@ -99,23 +99,23 @@ export default function DfmChecklist() {
   }), [stats, criticalFails, allItems, checked]);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       {/* Nav */}
-      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-hairline">
+      <nav className="sticky top-0 z-50 bg-air/95 backdrop-blur border-b border-rule">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/">
             <Image
-              src="/brand/lockup-a-hw-en-light.svg"
+              src="/brand/lockup-hw-en-light.svg"
               alt="Breeze"
-              width={165}
-              height={32}
+              width={147}
+              height={36}
               unoptimized
-              className="h-8 w-auto"
+              className="h-9 w-auto"
             />
           </Link>
           <Link
             href="/#contact"
-            className="bg-hw text-ink px-4 py-2 rounded-lg text-sm font-semibold hover:bg-hw/90 transition-colors"
+            className="bg-ink text-white px-4 py-2 rounded-[3px] text-sm font-semibold hover:bg-ink-2 transition-colors"
           >
             Get in Touch
           </Link>
@@ -127,11 +127,11 @@ export default function DfmChecklist() {
         <div className="mb-10">
           <Link
             href="/tools"
-            className="text-sm text-sub hover:text-ink mb-4 inline-block"
+            className="font-mono text-[13px] text-sub hover:text-ink hover:underline mb-5 inline-block"
           >
             ← Back to Tools
           </Link>
-          <h1 className="text-3xl md:text-4xl font-semibold text-ink">
+          <h1 className="text-[32px] md:text-[48px] text-ink tracking-[-0.02em]">
             DFM Checklist for AI Hardware
           </h1>
           <p className="mt-3 text-lg text-sub max-w-2xl">
@@ -145,8 +145,8 @@ export default function DfmChecklist() {
           <div className="lg:col-span-2 space-y-10">
             {checkCategories.map((cat) => (
               <section key={cat.id} id={cat.id}>
-                <h3 className="text-sm font-semibold text-ink uppercase tracking-wide mb-4">
-                  {cat.icon} {cat.label}
+                <h3 className="wide text-lg font-semibold text-ink pb-2.5 mb-4 border-b-[1.5px] border-ink">
+                  {cat.label}
                   <span className="ml-2 text-xs font-normal text-sub normal-case">
                     ({cat.items.length} checks)
                   </span>
@@ -157,12 +157,12 @@ export default function DfmChecklist() {
                     return (
                       <div
                         key={item.id}
-                        className={`border rounded-xl transition-all ${
+                        className={`border bg-white transition-colors ${
                           state === "pass"
-                            ? "border-hw/30 bg-hw/5"
+                            ? "border-ink bg-hw-tint"
                             : state === "fail"
-                            ? "border-danger/20 bg-danger/5"
-                            : "border-hairline"
+                            ? "border-danger bg-white"
+                            : "border-rule"
                         }`}
                       >
                         <div className="p-4">
@@ -181,7 +181,7 @@ export default function DfmChecklist() {
                                 className={`w-9 h-9 rounded-lg text-sm font-semibold transition-colors ${
                                   state === "pass"
                                     ? "bg-hw text-ink"
-                                    : "bg-panel text-sub hover:bg-hairline"
+                                    : "bg-white text-sub border border-rule hover:bg-hw-tint"
                                 }`}
                                 title="Pass"
                               >
@@ -192,7 +192,7 @@ export default function DfmChecklist() {
                                 className={`w-9 h-9 rounded-lg text-sm font-semibold transition-colors ${
                                   state === "fail"
                                     ? "bg-danger text-white"
-                                    : "bg-panel text-sub hover:bg-hairline"
+                                    : "bg-white text-sub border border-rule hover:bg-hw-tint"
                                 }`}
                                 title="Fail"
                               >
@@ -203,7 +203,7 @@ export default function DfmChecklist() {
                                 className={`w-9 h-9 rounded-lg text-xs font-semibold transition-colors ${
                                   state === "na"
                                     ? "bg-sub text-white"
-                                    : "bg-panel text-sub hover:bg-hairline"
+                                    : "bg-white text-sub border border-rule hover:bg-hw-tint"
                                 }`}
                                 title="Not applicable"
                               >
@@ -216,7 +216,7 @@ export default function DfmChecklist() {
                             <summary className="text-xs text-ink font-medium cursor-pointer underline decoration-hw decoration-2 underline-offset-4 list-none">
                               Why this matters ↓
                             </summary>
-                            <div className="space-y-2 border-t border-hairline pt-3 mt-3">
+                            <div className="space-y-2 border-t border-rule pt-3 mt-3">
                               <div>
                                 <p className="text-xs font-semibold text-ink mb-0.5">
                                   Why it matters
@@ -246,7 +246,7 @@ export default function DfmChecklist() {
 
           {/* Right: score panel (sticky) */}
           <div className="lg:col-span-1">
-            <div className="sticky top-24 bg-ink text-white rounded-2xl p-6 space-y-6">
+            <div className="sticky top-24 bg-ink text-white rounded-[3px] p-6 md:p-7 space-y-6">
               <div>
                 <h3 className="text-lg font-semibold">DFM Readiness Score</h3>
                 <p className="text-xs text-sub-dark mt-1">
@@ -271,7 +271,7 @@ export default function DfmChecklist() {
                           cy="50"
                           r="42"
                           fill="none"
-                          stroke="rgba(255,255,255,0.1)"
+                          stroke="#2B3959"
                           strokeWidth="8"
                         />
                         <circle
@@ -299,19 +299,19 @@ export default function DfmChecklist() {
                     </div>
                     <div className="space-y-1.5 text-sm">
                       <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full bg-hw" />
+                        <span className="w-3 h-3 rounded-[2px] bg-hw" />
                         <span className="text-sub-dark">
                           {stats.passed} passed
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full bg-danger-dark" />
+                        <span className="w-3 h-3 rounded-[2px] bg-danger-dark" />
                         <span className="text-sub-dark">
                           {stats.failed} failed
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full bg-sub" />
+                        <span className="w-3 h-3 rounded-[2px] bg-sub" />
                         <span className="text-sub-dark">
                           {stats.skipped} N/A
                         </span>

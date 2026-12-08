@@ -99,23 +99,23 @@ export default function NreSimulator() {
   }), [breakdown, totalMid, totalLow, totalHigh, timeline]);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       {/* Nav */}
-      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-hairline">
+      <nav className="sticky top-0 z-50 bg-air/95 backdrop-blur border-b border-rule">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/">
             <Image
-              src="/brand/lockup-a-hw-en-light.svg"
+              src="/brand/lockup-hw-en-light.svg"
               alt="Breeze"
-              width={165}
-              height={32}
+              width={147}
+              height={36}
               unoptimized
-              className="h-8 w-auto"
+              className="h-9 w-auto"
             />
           </Link>
           <Link
             href="/#contact"
-            className="bg-hw text-ink px-4 py-2 rounded-lg text-sm font-semibold hover:bg-hw/90 transition-colors"
+            className="bg-ink text-white px-4 py-2 rounded-[3px] text-sm font-semibold hover:bg-ink-2 transition-colors"
           >
             Get in Touch
           </Link>
@@ -127,11 +127,11 @@ export default function NreSimulator() {
         <div className="mb-10">
           <Link
             href="/tools"
-            className="text-sm text-sub hover:text-ink mb-4 inline-block"
+            className="font-mono text-[13px] text-sub hover:text-ink hover:underline mb-5 inline-block"
           >
             ← Back to Tools
           </Link>
-          <h1 className="text-3xl md:text-4xl font-semibold text-ink">
+          <h1 className="text-[32px] md:text-[48px] text-ink tracking-[-0.02em]">
             NRE Quote Simulator
           </h1>
           <p className="mt-3 text-lg text-sub max-w-2xl">
@@ -141,9 +141,9 @@ export default function NreSimulator() {
         </div>
 
         {/* Static reference table — crawlable cost matrix for LLMs/search engines */}
-        <section className="mb-12 border border-hairline rounded-xl overflow-hidden">
+        <section className="mb-12 border border-rule rounded-xl overflow-hidden">
           <details>
-            <summary className="cursor-pointer px-5 py-4 bg-panel hover:bg-hairline text-sm font-semibold text-ink">
+            <summary className="cursor-pointer px-5 py-4 bg-air hover:bg-rule text-sm font-semibold text-ink">
               📋 Reference: full NRE cost &amp; timeline matrix (Shenzhen, 2026)
             </summary>
             <div className="overflow-x-auto">
@@ -151,7 +151,7 @@ export default function NreSimulator() {
                 <caption className="sr-only">
                   Breeze NRE cost ranges by engineering category and complexity tier, Shenzhen 2026 USD pricing.
                 </caption>
-                <thead className="bg-panel">
+                <thead className="bg-air">
                   <tr className="text-left text-xs text-sub uppercase tracking-wide">
                     <th className="px-5 py-3">Category</th>
                     <th className="px-5 py-3">Tier</th>
@@ -164,11 +164,11 @@ export default function NreSimulator() {
                 <tbody>
                   {nreCategories.flatMap((cat) =>
                     cat.options.map((opt) => (
-                      <tr key={`${cat.id}-${opt.id}`} className="border-t border-hairline">
+                      <tr key={`${cat.id}-${opt.id}`} className="border-t border-rule">
                         <td className="px-5 py-3 text-ink font-medium whitespace-nowrap">
-                          {cat.icon} {cat.label}
+                          {cat.label}
                         </td>
-                        <td className="px-5 py-3 text-body">{opt.label}</td>
+                        <td className="px-5 py-3 text-sub">{opt.label}</td>
                         <td className="px-5 py-3 text-sub whitespace-nowrap">${opt.low.toLocaleString()}</td>
                         <td className="px-5 py-3 text-ink font-semibold whitespace-nowrap">${opt.mid.toLocaleString()}</td>
                         <td className="px-5 py-3 text-sub whitespace-nowrap">${opt.high.toLocaleString()}</td>
@@ -178,7 +178,7 @@ export default function NreSimulator() {
                   )}
                 </tbody>
               </table>
-              <p className="px-5 py-3 text-xs text-sub bg-panel leading-relaxed">
+              <p className="px-5 py-3 text-xs text-sub bg-air leading-relaxed">
                 Engineering NRE phases run in parallel; prototyping and certification add sequentially.
                 Total first-engagement NRE typically USD $15K–$60K depending on complexity.
                 Pricing reflects Shenzhen engineering service rates as of 2026.
@@ -197,7 +197,7 @@ export default function NreSimulator() {
               return (
                 <div key={cat.id}>
                   <h3 className="text-sm font-semibold text-ink uppercase tracking-wide mb-1">
-                    {cat.icon} {cat.label}
+                    {cat.label}
                     {isMulti && (
                       <span className="ml-2 text-xs font-normal text-sub normal-case">
                         (select all that apply)
@@ -216,8 +216,8 @@ export default function NreSimulator() {
                           onClick={() => toggle(cat.id, opt.id, isMulti)}
                           className={`w-full text-left p-4 rounded-xl border transition-all ${
                             active
-                              ? "border-hw bg-hw/10 shadow-sm"
-                              : "border-hairline hover:border-label/50"
+                              ? "border-ink bg-hw-tint"
+                              : "border-rule hover:border-label"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-4">
@@ -257,7 +257,7 @@ export default function NreSimulator() {
 
           {/* Right: quote summary (sticky) */}
           <div className="lg:col-span-1">
-            <div className="sticky top-24 bg-ink text-white rounded-2xl p-6 space-y-6">
+            <div className="sticky top-24 bg-ink text-white rounded-[3px] p-6 md:p-7 space-y-6">
               <div>
                 <h3 className="text-lg font-semibold">NRE Quote Estimate</h3>
                 <p className="text-xs text-sub-dark mt-1">
@@ -284,7 +284,7 @@ export default function NreSimulator() {
                         className="flex justify-between text-sm gap-2"
                       >
                         <span className="text-sub-dark truncate">
-                          {item.icon} {item.label}
+                          {item.label}
                         </span>
                         <span className="font-medium shrink-0">
                           {fmtK(item.mid)}

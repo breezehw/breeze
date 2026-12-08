@@ -35,12 +35,12 @@ const ARTICLE_JSONLD = {
 const CHECKLIST_URL =
   "https://github.com/jianjettfu-oss/ai-hardware-toolkit/blob/main/evt-dvt-pvt-checklist/validation-stages.md";
 
-const h2 = "text-2xl font-semibold text-ink mt-14 mb-4";
-const h3 = "text-lg font-semibold text-ink mt-8 mb-2";
-const p = "text-[15px] text-body leading-relaxed mb-4";
-const a = "text-ink underline decoration-hw decoration-2 underline-offset-4 font-medium";
-const th = "py-2 pr-3 font-semibold";
-const td = "py-2 pr-3";
+const h2 = "text-[23px] sm:text-[28px] text-ink mt-14 mb-4 pt-5 border-t-[1.5px] border-ink";
+const h3 = "wide text-[19px] font-semibold text-ink mt-8 mb-2";
+const p = "text-base text-sub leading-relaxed mb-4";
+const a = "text-ink underline decoration-hw decoration-[3px] underline-offset-4 font-semibold hover:bg-hw";
+const th = "py-2.5 pr-3 font-mono text-xs font-medium uppercase tracking-[0.08em] text-label";
+const td = "py-2.5 pr-3";
 
 const [evt, dvt, pvt] = STAGES;
 const range = (s: string) => s.replace("-", "–");
@@ -60,17 +60,17 @@ export default function EvtDvtPvt() {
       <Nav />
       <main className="max-w-3xl mx-auto px-6 py-12">
         <header className="mb-8">
-          <p className="text-xs uppercase tracking-wider text-ink font-semibold mb-2">
+          <p className="eyebrow mb-3">
             Validation guide · November 2026
           </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-ink leading-tight">
+          <h1 className="text-[32px] sm:text-[44px] text-ink tracking-[-0.02em]">
             EVT, DVT and PVT for AI hardware: what each stage must prove
           </h1>
         </header>
 
-        <section className="rounded-xl bg-panel border border-hairline p-5 mb-8">
+        <section className="bg-white border border-rule border-l-[3px] border-l-ink p-5 sm:p-6 mb-8">
           <h2 className="text-sm font-semibold text-ink mb-2">Short answer</h2>
-          <p className="text-[15px] text-body leading-relaxed">
+          <p className="text-[15px] text-sub leading-relaxed">
             EVT proves the technology works. DVT proves the design survives real use and is ready
             for certification. PVT proves the factory can build it the same way every time. In our
             checklist that is {range(evt.units)} units over {range(evt.weeks)} weeks,{" "}
@@ -95,23 +95,23 @@ export default function EvtDvtPvt() {
         <div className="overflow-x-auto -mx-6 px-6 mb-4">
           <table className="w-full text-sm border-collapse min-w-[600px]">
             <thead>
-              <tr className="text-left text-ink border-b border-hairline">
+              <tr className="text-left border-b-[1.5px] border-ink">
                 <th className={th}>Stage</th>
                 <th className={th}>Units</th>
                 <th className={th}>Weeks</th>
                 <th className={th}>How it is built</th>
-                <th className="py-2 font-semibold">You come out with</th>
+                <th className="py-2.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-label">You come out with</th>
               </tr>
             </thead>
             <tbody>
               {STAGES.map((s) => (
-                <tr key={s.name} className="align-top border-b border-hairline text-body">
+                <tr key={s.name} className="align-top border-b border-rule text-sub">
                   <td className={`${td} font-medium text-ink`}>
                     {s.name}
                     <div className="font-normal text-xs text-sub mt-1">{s.full}</div>
                   </td>
-                  <td className={`${td} whitespace-nowrap`}>{range(s.units)}</td>
-                  <td className={`${td} whitespace-nowrap`}>{range(s.weeks)}</td>
+                  <td className={`${td} whitespace-nowrap font-mono text-[13px] text-ink`}>{range(s.units)}</td>
+                  <td className={`${td} whitespace-nowrap font-mono text-[13px] text-ink`}>{range(s.weeks)}</td>
                   <td className={td}>{s.assembly}</td>
                   <td className="py-2">{s.deliverable}</td>
                 </tr>
@@ -139,16 +139,16 @@ export default function EvtDvtPvt() {
             <div className="overflow-x-auto -mx-6 px-6 mb-4">
               <table className="w-full text-sm border-collapse min-w-[520px]">
                 <thead>
-                  <tr className="text-left text-ink border-b border-hairline">
+                  <tr className="text-left border-b-[1.5px] border-ink">
                     <th className={th}>#</th>
                     <th className={th}>Check</th>
-                    <th className="py-2 font-semibold">Pass criteria</th>
+                    <th className="py-2.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-label">Pass criteria</th>
                   </tr>
                 </thead>
                 <tbody>
                   {s.checks.map((c) => (
-                    <tr key={c.code} className="align-top border-b border-hairline text-body">
-                      <td className={`${td} text-xs text-sub`}>{c.code}</td>
+                    <tr key={c.code} className="align-top border-b border-rule text-sub">
+                      <td className={`${td} font-mono text-xs text-label`}>{c.code}</td>
                       <td className={`${td} font-medium text-ink`}>{c.check}</td>
                       <td className="py-2">{pretty(c.criteria)}</td>
                     </tr>
@@ -156,8 +156,8 @@ export default function EvtDvtPvt() {
                 </tbody>
               </table>
             </div>
-            <div className="rounded-lg border-l-4 border-caution bg-caution/5 px-4 py-3 mb-4">
-              <p className="text-sm text-body leading-relaxed">
+            <div className="border-l-[3px] border-caution bg-white border-y border-r border-y-rule border-r-rule px-4 py-3 mb-4">
+              <p className="text-sm text-sub leading-relaxed">
                 <span className="font-semibold text-ink">{STOP_LABEL[s.name]}</span>
                 {pretty(s.stopIf)}
               </p>
@@ -226,7 +226,7 @@ export default function EvtDvtPvt() {
           .
         </p>
 
-        <footer className="mt-12 pt-8 border-t border-hairline">
+        <footer className="mt-12 pt-8 border-t border-rule">
           <p className="text-sm text-sub leading-relaxed">
             Breeze runs prototype-to-production projects for AI hardware teams from Shenzhen,
             including the EVT, DVT and PVT builds. We charge a fixed fee for the feasibility sprint,

@@ -1,47 +1,122 @@
 @import "tailwindcss";
 
 /*
- * Breeze VI tokens (v0.2.0-r4, re-skin 2026-11-09). The owner of every value is
- * digital-me data/brand/breeze/tokens.json; brand-check.mjs fails this site on any other colour or font.
- * House rules: the Hardware accent (hw) is never a text colour — text is ink (light ground) or white (ink ground);
- * the accent covers at most 5–10 % of a surface; the light ground is white.
- * Small text is sub, never label (label is large or decorative only). danger / caution are tool states only.
+ * Breeze tokens v0.3.0. The values are vendored in brand/tokens.json; brand/brand-check.mjs fails this site on any
+ * other colour or font.
+ * House rules: Lift (hw) is a text colour only on an ink ground. On Air or white it is a fill under ink text or a
+ * decoration beside ink text. One Lift button, one underline, one tag per view. danger / caution are tool states only.
  */
 @theme inline {
-  --color-ink: #1B2528;
-  --color-body: #3A4E50;
-  --color-sub: #5C6E70;
-  --color-sub-dark: #A7B4B5;
-  --color-label: #8A9B9D;
-  --color-label-dark: #7E8C8E;
-  --color-hairline: #E8ECEF;
-  --color-rule-dark: #34413F;
-  --color-panel: color-mix(in srgb, #E8ECEF 40%, #FFFFFF);
-  --color-hw: #2DD4A8;
+  --color-ink: #101B33;
+  --color-ink-2: #1A2744;
+  --color-air: #F5F7FA;
+  --color-sub: #46526E;
+  --color-sub-dark: #B4BED3;
+  --color-label: #5E6984;
+  --color-label-dark: #8A96B0;
+  --color-rule: #D3D9E4;
+  --color-rule-dark: #2B3959;
+  --color-hairline: #E7EBF2;
+  --color-hw: #C6F135;
+  --color-hw-tint: #F1FBCB;
   --color-danger: #B42318;
   --color-danger-dark: #F97066;
   --color-caution: #B54708;
   --color-caution-dark: #FDB022;
 
-  --font-sans: var(--font-plex-sans), "IBM Plex Sans", "Noto Sans SC", sans-serif;
-  --font-mono: var(--font-plex-mono), "IBM Plex Mono", "Noto Sans SC", monospace;
+  --font-sans: var(--font-archivo), "Archivo", "Noto Sans SC", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", "Noto Sans SC", monospace;
+
+  /* Machined corners: every rounded-* utility the pages use lands on 3 px. */
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 3px;
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   font-family: var(--font-sans);
   color: var(--color-ink);
-  background: #FFFFFF;
+  background: var(--color-air);
+  text-rendering: optimizeLegibility;
 }
 
-/* An accent word in a headline: the word keeps the text colour; the Hardware accent marks it from below. */
+/* Headlines: Archivo at width 118 (108 on phones), weight 700. Unlayered, so it holds over weight utilities. */
+h1,
+h2 {
+  font-stretch: 118%;
+  font-variation-settings: "wdth" 118;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  line-height: 1.08;
+}
+@media (max-width: 860px) {
+  h1,
+  h2 {
+    font-stretch: 108%;
+    font-variation-settings: "wdth" 108;
+  }
+}
+.wide {
+  font-stretch: 112%;
+  font-variation-settings: "wdth" 112;
+}
+
+/* Every figure someone will check is set in the mono face, with tabular digits. */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section label: mono, upper case, tracked. On ink it takes Lift. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+.bg-ink .eyebrow, .on-ink .eyebrow { color: var(--color-hw); } /* on-ink */
+
+/* Lift as a text or icon colour: it resolves only inside an ink ground. Elsewhere the text keeps its own colour. */
+.bg-ink .lift-on-ink, .on-ink .lift-on-ink { color: var(--color-hw); } /* on-ink */
+
+.bg-ink .lift-hover:hover, .on-ink .lift-hover:hover { color: var(--color-hw); } /* on-ink */
+
+/* An accent word in a headline, or a text link: the words keep the text colour; Lift marks them from below. */
 .accent-mark {
   text-decoration-line: underline;
   text-decoration-color: var(--color-hw);
-  text-decoration-thickness: 0.14em;
-  text-underline-offset: 0.16em;
+  text-decoration-thickness: 0.13em;
+  text-underline-offset: 0.1em;
   text-decoration-skip-ink: none;
 }
+
+/* The line tag (0→1): mono, ink on a Lift fill. */
+.tag-lift {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 0.3em 0.5em 0.28em;
+  border-radius: 2px;
+  background: var(--color-hw);
+  color: var(--color-ink);
+}
+
+/* Keyboard focus: ink on light grounds, Lift on ink. Never Lift on a light ground. */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.bg-ink :focus-visible, .on-ink :focus-visible, .bg-ink:focus-visible { outline-color: var(--color-hw); }
+
+/* FAQ disclosure marker */
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }

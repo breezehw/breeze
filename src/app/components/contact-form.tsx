@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from "react";
 
 const field =
-  "w-full border border-hairline rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-hw/40 focus:border-hw transition-colors";
-const label = "block text-sm font-medium text-ink mb-1.5";
+  "w-full bg-transparent text-white placeholder:text-label-dark border border-rule-dark rounded-[3px] px-3.5 py-3 text-base focus:border-hw transition-colors";
+const label = "block font-mono text-xs tracking-[0.04em] text-sub-dark mb-[7px]";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string };
 
@@ -36,15 +36,15 @@ export function ContactForm() {
 
   if (status.kind === "sent") {
     return (
-      <div className="mt-12 max-w-lg mx-auto rounded-lg border border-hw/40 bg-hw/5 px-6 py-8 text-center" role="status">
-        <p className="text-lg font-semibold text-ink">Thanks. We have your project.</p>
-        <p className="mt-2 text-sm text-sub">We&apos;ll reply within 2 business days with a preliminary assessment.</p>
+      <div className="rounded-[3px] border border-hw bg-ink-2 px-6 py-8" role="status">
+        <p className="text-lg font-semibold text-white">Thanks. We have your project.</p>
+        <p className="mt-2 text-[15px] text-sub-dark">We&apos;ll reply within 2 business days with a preliminary assessment.</p>
       </div>
     );
   }
 
   return (
-    <form className="mt-12 max-w-lg mx-auto space-y-5" onSubmit={onSubmit} noValidate>
+    <form className="space-y-[18px]" onSubmit={onSubmit} noValidate>
       <div>
         <label htmlFor="name" className={label}>Your name</label>
         <input id="name" name="name" type="text" autoComplete="name" className={field} placeholder="Jane Smith" />
@@ -60,7 +60,7 @@ export function ContactForm() {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label htmlFor="volume" className={label}>Estimated volume</label>
-          <select id="volume" name="volume" className={`${field} bg-white`} defaultValue="">
+          <select id="volume" name="volume" className={`${field} bg-ink`} defaultValue="">
             <option value="">Select</option>
             <option value="100">~100 units</option>
             <option value="1000">~1,000 units</option>
@@ -70,7 +70,7 @@ export function ContactForm() {
         </div>
         <div>
           <label htmlFor="stage" className={label}>Current stage</label>
-          <select id="stage" name="stage" className={`${field} bg-white`} defaultValue="">
+          <select id="stage" name="stage" className={`${field} bg-ink`} defaultValue="">
             <option value="">Select</option>
             <option value="idea">Idea</option>
             <option value="design">Design</option>
@@ -81,7 +81,7 @@ export function ContactForm() {
       </div>
       <div>
         <label htmlFor="aiStage" className={label}>How far have AI tools taken the hardware? (optional)</label>
-        <select id="aiStage" name="aiStage" className={`${field} bg-white`} defaultValue="">
+        <select id="aiStage" name="aiStage" className={`${field} bg-ink`} defaultValue="">
           <option value="">Select</option>
           <option value="none">Haven&apos;t used AI on the hardware</option>
           <option value="concept-renders">Concept renders</option>
@@ -101,12 +101,12 @@ export function ContactForm() {
         <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       {status.kind === "error" && (
-        <p className="text-sm text-danger" role="alert">{status.message}</p>
+        <p className="text-sm text-danger-dark" role="alert">{status.message}</p>
       )}
       <button
         type="submit"
         disabled={status.kind === "sending"}
-        className="w-full bg-hw text-ink px-6 py-3.5 rounded-lg font-semibold hover:bg-hw/90 transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+        className="wide bg-hw text-ink border-[1.5px] border-hw px-5 py-3.5 rounded-[3px] text-[15px] font-semibold hover:bg-white hover:border-white transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-60"
       >
         {status.kind === "sending" ? "Sending…" : "Get in Touch"}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4" aria-hidden="true">

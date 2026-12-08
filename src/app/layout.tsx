@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteStructuredData } from "./structured-data";
 
-// Breeze VI type tokens: Plex Sans 400/500/600, Plex Mono 400/500/700 (digital-me data/brand/breeze/tokens.json).
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
+// Type tokens: Archivo (variable, with the width axis: 125 wordmark, 118 headlines, 100 body) and JetBrains Mono.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  axes: ["wdth"],
 });
 
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
   weight: ["400", "500", "700"],
 });
@@ -44,7 +44,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable}`}>
       <head>
         {/* Ahrefs Web Analytics — pasted from project settings 2026-05-04 */}
         <script
