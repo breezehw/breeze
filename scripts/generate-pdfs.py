@@ -39,8 +39,11 @@ def _register_fonts():
 SANS, SANS_BOLD, MONO = _register_fonts()
 
 # --- Brand Colors (tokens v0.3.0, vendored in brand/tokens.json) ---
-# House rules: the Hardware accent (TEAL) is never a text colour. Text is INK on light grounds and WHITE on ink
-# grounds; a TEAL fill carries INK text; small text on ink is SUB_DARK. The light ground is white.
+# House rules: the Hardware accent (TEAL, Lift) is drawn only where the ground is ink: an ink panel, an ink page,
+# or a full-bleed photo under the 75-80% ink overlay. It is 1.3:1 on white, so on a light ground every line, tick, dot and bar is
+# INK and every accent panel is HW_TINT under INK text. TEAL is never a text colour. Text is INK on light grounds
+# and WHITE on ink grounds; a TEAL fill on ink carries INK text; small text on ink is SUB_DARK. The light ground
+# is white. The shared helpers take ground="light" (the default) or ground="ink".
 # NAVY / DEEP_NAVY keep their names for the drawing code below and now both hold ink.
 TEAL_R, TEAL_G, TEAL_B = 0xC6/255, 0xF1/255, 0x35/255
 INK_R, INK_G, INK_B = 0x10/255, 0x1B/255, 0x33/255
@@ -49,7 +52,7 @@ TEAL = HexColor("#C6F135")
 INK = HexColor("#101B33")
 NAVY = INK
 DEEP_NAVY = INK
-LIGHT_TEAL = Color(TEAL_R, TEAL_G, TEAL_B, alpha=0.10)
+HW_TINT = HexColor("#F1FBCB")  # tokens colour.hw.tint: the accent panel on a light ground, under INK text
 SLATE = HexColor("#46526E")
 SUB_DARK = HexColor("#B4BED3")
 BODY = HexColor("#46526E")
@@ -63,14 +66,14 @@ NAVY_R, NAVY_G, NAVY_B = INK_R, INK_G, INK_B
 DEEP_R, DEEP_G, DEEP_B = INK_R, INK_G, INK_B
 
 
-def hw_underline(c, x, y, text, font, size, align="left", weight=None, gap=None):
-    """The Hardware accent marks a word from below (the site's .accent-mark); the word keeps its text colour."""
+def hw_underline(c, x, y, text, font, size, align="left", weight=None, gap=None, ground="light"):
+    """Marks a word from below (the site's .accent-mark); the word keeps its text colour. Lift on ink, INK on light."""
     w = c.stringWidth(text, font, size)
     x0 = {"left": x, "centre": x - w / 2, "right": x - w}[align]
     t = size * 0.14 if weight is None else weight
     g = size * 0.16 if gap is None else gap
     c.saveState()
-    c.setFillColor(TEAL)
+    c.setFillColor(TEAL if ground == "ink" else INK)
     c.rect(x0, y - g - t, w, t, fill=1, stroke=0)
     c.restoreState()
 
@@ -287,11 +290,14 @@ def draw_photo_strip(c, photo_path, page_w, page_h, strip_h=120):
     c.rect(0, page_h - strip_h, page_w, strip_h, fill=True, stroke=False)
 
 
-def draw_circuit_traces(c, x0, y0, width, height, opacity=0.10, density=12, seed=42):
-    """Draw PCB-style circuit traces as background decoration on white pages."""
+def draw_circuit_traces(c, x0, y0, width, height, opacity=0.10, density=12, seed=42, ground="light"):
+    """Draw PCB-style circuit traces as background decoration. Lift on an ink page, INK on a white page."""
     rng = random.Random(seed)
+    TR, TG, TB = (TEAL_R, TEAL_G, TEAL_B) if ground == "ink" else (INK_R, INK_G, INK_B)
+    if ground != "ink":
+        opacity *= 0.4  # ink reads far heavier than Lift did on white; keep the texture behind the text
     c.saveState()
-    c.setStrokeColor(Color(TEAL_R, TEAL_G, TEAL_B, opacity))
+    c.setStrokeColor(Color(TR, TG, TB, opacity))
     c.setLineWidth(0.4)
 
     cell_w = width / density
@@ -305,7 +311,7 @@ def draw_circuit_traces(c, x0, y0, width, height, opacity=0.10, density=12, seed
             if rng.random() < 0.35:
                 c.line(seg_start, y, x + cell_w, y)
                 if rng.random() < 0.4:
-                    c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, opacity))
+                    c.setFillColor(Color(TR, TG, TB, opacity))
                     c.circle(x + cell_w, y, 1.2, fill=1, stroke=0)
             else:
                 seg_start = x + cell_w
@@ -317,7 +323,7 @@ def draw_circuit_traces(c, x0, y0, width, height, opacity=0.10, density=12, seed
             if rng.random() < 0.30:
                 c.line(x, seg_start, x, y + cell_h)
                 if rng.random() < 0.4:
-                    c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, opacity))
+                    c.setFillColor(Color(TR, TG, TB, opacity))
                     c.circle(x, y + cell_h, 1.2, fill=1, stroke=0)
             else:
                 seg_start = y + cell_h
@@ -331,16 +337,16 @@ def draw_circuit_traces(c, x0, y0, width, height, opacity=0.10, density=12, seed
         c.line(cx, cy, cx + dx1 * seg, cy + dy1 * seg)
         c.line(cx + dx1 * seg, cy + dy1 * seg,
                cx + dx1 * seg + dx2 * seg * 0.6, cy + dy1 * seg + dy2 * seg * 0.6)
-        c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, opacity * 1.3))
+        c.setFillColor(Color(TR, TG, TB, opacity * 1.3))
         c.circle(cx + dx1 * seg, cy + dy1 * seg, 1.5, fill=1, stroke=0)
 
     c.restoreState()
 
 
-def draw_stat_callout(c, x, y, w, h, value_text, label_text, font_size_val=18, font_size_label=8):
-    """Draw a rounded stat callout box with teal background."""
+def draw_stat_callout(c, x, y, w, h, value_text, label_text, font_size_val=18, font_size_label=8, ground="light"):
+    """Draw a rounded stat callout box under INK text: Lift on an ink ground, the tint on a light ground."""
     c.saveState()
-    c.setFillColor(TEAL)
+    c.setFillColor(TEAL if ground == "ink" else HW_TINT)
     c.roundRect(x, y, w, h, 6, fill=1, stroke=0)
     c.setFillColor(INK)
     c.setFont(SANS_BOLD, font_size_val)
@@ -350,11 +356,11 @@ def draw_stat_callout(c, x, y, w, h, value_text, label_text, font_size_val=18, f
     c.restoreState()
 
 
-def draw_footer(c, page_width, page_num, footer_y=25, font_size=8, text_color=None):
-    """Draw consistent footer with teal line, URL, and page number."""
+def draw_footer(c, page_width, page_num, footer_y=25, font_size=8, text_color=None, ground="light"):
+    """Draw consistent footer with a rule, URL, and page number. The rule is Lift on ink, INK on light."""
     c.saveState()
     color = text_color or SLATE
-    c.setStrokeColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.4))
+    c.setStrokeColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.4) if ground == "ink" else Color(INK_R, INK_G, INK_B, 0.4))
     c.setLineWidth(0.5)
     c.line(50, footer_y + 12, page_width - 50, footer_y + 12)
     c.setFillColor(color)
@@ -364,10 +370,10 @@ def draw_footer(c, page_width, page_num, footer_y=25, font_size=8, text_color=No
     c.restoreState()
 
 
-def draw_accent_bar(c, page_width, page_height, variant="left"):
-    """Draw a teal accent bar on the left side or top."""
+def draw_accent_bar(c, page_width, page_height, variant="left", ground="light"):
+    """Draw an accent bar on the left side or top: Lift where it lies on ink, INK on a white page."""
     c.saveState()
-    c.setFillColor(TEAL)
+    c.setFillColor(TEAL if ground == "ink" else INK)
     if variant == "left":
         c.rect(0, 0, 3 * mm, page_height, fill=1, stroke=0)
     elif variant == "top":
@@ -445,7 +451,7 @@ def draw_team_page(c, W, H, MARGIN):
         avatar_cy = cy + card_h - 20 - avatar_size / 2
         if os.path.exists(avatar_path):
             # Darker, more visible circle ring
-            c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.35))
+            c.setFillColor(Color(INK_R, INK_G, INK_B, 0.35))
             c.circle(avatar_cx, avatar_cy, avatar_size / 2 + 4, fill=1, stroke=0)
             c.setFillColor(WHITE)
             c.circle(avatar_cx, avatar_cy, avatar_size / 2 + 1, fill=1, stroke=0)
@@ -506,7 +512,7 @@ def draw_track_record_page(c, W, H, MARGIN):
         c.setLineWidth(0.5)
         c.roundRect(tx, ty, tr_w, tr_h, 6, fill=1, stroke=1)
         # Teal left accent strip
-        c.setFillColor(TEAL)
+        c.setFillColor(INK)
         c.rect(tx, ty, 3, tr_h, fill=1, stroke=0)
 
         # Title (up to 2 lines)
@@ -556,8 +562,8 @@ def draw_track_record_page(c, W, H, MARGIN):
     # Disclosure callout box — pinned near bottom of page
     box_h = 60
     box_y = MARGIN + 40
-    c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.08))
-    c.setStrokeColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.4))
+    c.setFillColor(HW_TINT)
+    c.setStrokeColor(Color(INK_R, INK_G, INK_B, 0.4))
     c.setLineWidth(0.75)
     c.roundRect(MARGIN, box_y, CW, box_h, 6, fill=1, stroke=1)
     c.setFillColor(NAVY)
@@ -598,7 +604,7 @@ def draw_timeline_page(c, W, H, MARGIN):
     last_dot_y = rail_top - (n - 1) * row_h
 
     # Rail line (vertical)
-    c.setStrokeColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.3))
+    c.setStrokeColor(Color(INK_R, INK_G, INK_B, 0.3))
     c.setLineWidth(2)
     c.line(rail_x, rail_top + 8, rail_x, last_dot_y - 8)
 
@@ -612,7 +618,7 @@ def draw_timeline_page(c, W, H, MARGIN):
         cy = rail_top - idx * row_h
 
         # Dot
-        c.setFillColor(TEAL)
+        c.setFillColor(INK)
         c.circle(rail_x, cy, 6, fill=1, stroke=0)
         c.setStrokeColor(WHITE)
         c.setLineWidth(2)
@@ -642,7 +648,7 @@ def draw_timeline_page(c, W, H, MARGIN):
     # Callout box at bottom — tighter gap + height in landscape to clear footer
     box_top_y = last_dot_y - (30 if is_portrait else 24)
     box_h = 64 if is_portrait else 58
-    c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.08))
+    c.setFillColor(HW_TINT)
     c.roundRect(MARGIN, box_top_y - box_h, CW, box_h, 6, fill=1, stroke=0)
     c.setFillColor(NAVY)
     c.setFont(SANS_BOLD, 13)
@@ -681,7 +687,7 @@ def draw_pricing_page(c, W, H, MARGIN):
 
         c.setFillColor(WHITE)
         if featured:
-            c.setStrokeColor(TEAL)
+            c.setStrokeColor(INK)
             c.setLineWidth(2)
         else:
             c.setStrokeColor(HAIRLINE)
@@ -691,7 +697,7 @@ def draw_pricing_page(c, W, H, MARGIN):
         inner_y = cy + card_h - 16
 
         if featured:
-            c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.12))
+            c.setFillColor(HW_TINT)
             c.roundRect(cx + 16, inner_y - 4, 120, 18, 3, fill=1, stroke=0)
             c.setFillColor(INK)
             c.setFont(SANS_BOLD, 7.5)
@@ -724,9 +730,18 @@ def draw_pricing_page(c, W, H, MARGIN):
         inner_y -= 8
 
         for item in items:
-            c.setFillColor(TEAL)
-            c.setFont(SANS_BOLD, 10)
-            c.drawString(cx + 16, inner_y, "✓")
+            # Drawn, not typed: the token faces carry no U+2713, so a typed tick prints as an empty box.
+            c.saveState()
+            c.setStrokeColor(INK)
+            c.setLineWidth(1.3)
+            c.setLineCap(1)
+            c.setLineJoin(1)
+            tick = c.beginPath()
+            tick.moveTo(cx + 16.5, inner_y + 3.4)
+            tick.lineTo(cx + 19.3, inner_y + 0.6)
+            tick.lineTo(cx + 24, inner_y + 6.4)
+            c.drawPath(tick, stroke=1, fill=0)
+            c.restoreState()
             c.setFillColor(SLATE)
             c.setFont(SANS, 9)
             item_lines = wrap_text(c, item, SANS, 9, card_w - 44)
@@ -807,7 +822,7 @@ def draw_comparison_page(c, W, H, MARGIN):
             c.setFillColor(PANEL)
             c.rect(MARGIN, ry, CW, row_h, fill=1, stroke=0)
 
-        c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.05))
+        c.setFillColor(HW_TINT)
         c.rect(MARGIN + feature_col_w, ry, company_col_w, row_h, fill=1, stroke=0)
 
         for ci, cell in enumerate(row):
@@ -867,6 +882,7 @@ def generate_portrait_kit():
         page_num[0] += 1
         draw_circuit_traces(c, 0, 0, W, H - 120, opacity=0.06, density=14, seed=page_num[0] * 17)
         draw_photo_strip(c, photo_path, W, H, strip_h=120)
+        # INK, not Lift: the strip is a photo under 50% ink, and Lift falls to 2.9:1 on its light areas.
         draw_accent_bar(c, W, H, accent)
         draw_footer(c, W, page_num[0])
 
@@ -888,7 +904,7 @@ def generate_portrait_kit():
     c.setFillColor(WHITE)
     c.setFont(SANS_BOLD, 30)
     c.drawCentredString(W/2, H - 358, "for AI Hardware")
-    hw_underline(c, W/2, H - 358, "for AI Hardware", SANS_BOLD, 30, align="centre")
+    hw_underline(c, W/2, H - 358, "for AI Hardware", SANS_BOLD, 30, align="centre", ground="ink")
 
     # Subtitle
     c.setFillColor(SUB_DARK)
@@ -907,7 +923,7 @@ def generate_portrait_kit():
     for i, (val, lbl) in enumerate(STATS):
         sx = stat_x_start + i * (stat_w + stat_gap)
         draw_stat_callout(c, sx, stat_y, stat_w, stat_h, val, lbl,
-                          font_size_val=20, font_size_label=9)
+                          font_size_val=20, font_size_label=9, ground="ink")
 
     # Contact
     c.setFillColor(SUB_DARK)
@@ -954,7 +970,7 @@ def generate_portrait_kit():
         py = y - row * 120
 
         c.setFillColor(PANEL)
-        c.setStrokeColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.15))
+        c.setStrokeColor(Color(INK_R, INK_G, INK_B, 0.15))
         c.setLineWidth(0.5)
         c.roundRect(px, py - 70, col_w, 95, 5, fill=1, stroke=1)
 
@@ -1050,7 +1066,7 @@ def generate_portrait_kit():
 
     # $26.40 callout
     y -= 55
-    c.setFillColor(TEAL)
+    c.setFillColor(HW_TINT)
     c.roundRect(MARGIN, y, CW, 44, 6, fill=1, stroke=0)
     c.setFillColor(INK)
     c.setFont(MONO, 22)
@@ -1073,7 +1089,7 @@ def generate_portrait_kit():
             header_font = SANS_BOLD
             data_font = SANS_BOLD
         elif ridx == len(BOM_TABLE) - 1:
-            c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.12))
+            c.setFillColor(HW_TINT)
             c.rect(MARGIN, ry - 5, CW, row_h, fill=1, stroke=0)
             c.setFillColor(NAVY)
             header_font = SANS_BOLD
@@ -1086,7 +1102,7 @@ def generate_portrait_kit():
             data_font = SANS_BOLD
         else:
             if ridx % 2 == 0:
-                c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.04))
+                c.setFillColor(Color(INK_R, INK_G, INK_B, 0.04))
                 c.rect(MARGIN, ry - 5, CW, row_h, fill=1, stroke=0)
             c.setFillColor(NAVY if ridx % 2 == 0 else BODY)
             header_font = SANS
@@ -1137,9 +1153,9 @@ def generate_portrait_kit():
     y = H - 140
 
     for idx, (title, desc) in enumerate(DFM_PITFALLS):
-        c.setFillColor(TEAL if idx < 5 else Color(TEAL_R, TEAL_G, TEAL_B, 0.7))
+        c.setFillColor(INK if idx < 5 else Color(INK_R, INK_G, INK_B, 0.7))
         c.circle(MARGIN + 12, y + 2, 11, fill=1, stroke=0)
-        c.setFillColor(INK)
+        c.setFillColor(WHITE)
         c.setFont(SANS_BOLD, 10)
         c.drawCentredString(MARGIN + 12, y - 1, str(idx + 1))
 
@@ -1188,7 +1204,7 @@ def generate_portrait_kit():
             c.setFont(SANS_BOLD, 10)
         else:
             if ridx % 2 == 0:
-                c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.04))
+                c.setFillColor(Color(INK_R, INK_G, INK_B, 0.04))
                 c.rect(MARGIN, ry - 6, CW, row_h, fill=1, stroke=0)
             c.setFillColor(NAVY)
             c.setFont(SANS, 10)
@@ -1212,8 +1228,8 @@ def generate_portrait_kit():
 
     # Pro Tip box
     tip_h = 70
-    c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.08))
-    c.setStrokeColor(TEAL)
+    c.setFillColor(HW_TINT)
+    c.setStrokeColor(INK)
     c.setLineWidth(1)
     c.roundRect(MARGIN, y - tip_h + 20, CW, tip_h, 5, fill=1, stroke=1)
     c.setFillColor(INK)
@@ -1250,12 +1266,12 @@ def generate_portrait_kit():
         c.setStrokeColor(HAIRLINE)
         c.setLineWidth(0.5)
         c.roundRect(MARGIN, card_y, CW, card_h, 5, fill=1, stroke=1)
-        c.setFillColor(TEAL)
+        c.setFillColor(INK)
         c.rect(MARGIN, card_y, 4, card_h, fill=1, stroke=0)
 
-        c.setFillColor(TEAL)
-        c.circle(MARGIN + 28, card_y + card_h - 25, 14, fill=1, stroke=0)
         c.setFillColor(INK)
+        c.circle(MARGIN + 28, card_y + card_h - 25, 14, fill=1, stroke=0)
+        c.setFillColor(WHITE)
         c.setFont(SANS_BOLD, 14)
         c.drawCentredString(MARGIN + 28, card_y + card_h - 30, str(idx + 1))
 
@@ -1296,7 +1312,7 @@ def generate_portrait_kit():
     c.setFillColor(WHITE)
     c.setFont(SANS_BOLD, 9)
     c.drawRightString(MARGIN + CW - 16, y - 32, "github.com/jianjettfu-oss/ai-hardware-toolkit")
-    hw_underline(c, MARGIN + CW - 16, y - 32, "github.com/jianjettfu-oss/ai-hardware-toolkit", SANS_BOLD, 9, align="right", weight=1, gap=2.5)
+    hw_underline(c, MARGIN + CW - 16, y - 32, "github.com/jianjettfu-oss/ai-hardware-toolkit", SANS_BOLD, 9, align="right", weight=1, gap=2.5, ground="ink")
 
     # =================================================================
     # PAGE 11: WHY BREEZE  --  pcb-closeup FULL BLEED + navy 80% overlay
@@ -1304,7 +1320,7 @@ def generate_portrait_kit():
     c.showPage()
     page_num[0] += 1
     draw_photo_bg(c, PHOTO_PCB, W, H, overlay_alpha=0.80)
-    draw_footer(c, W, page_num[0], text_color=SUB_DARK)
+    draw_footer(c, W, page_num[0], text_color=SUB_DARK, ground="ink")
 
     y = H - MARGIN
 
@@ -1372,14 +1388,14 @@ def generate_portrait_kit():
     page_num[0] += 1
     c.setFillColor(DEEP_NAVY)
     c.rect(0, 0, W, H, fill=1, stroke=0)
-    draw_circuit_traces(c, 0, 0, W, H, opacity=0.08, density=14, seed=999)
+    draw_circuit_traces(c, 0, 0, W, H, opacity=0.08, density=14, seed=999, ground="ink")
 
     # Teal accent elements
     c.setFillColor(TEAL)
     c.rect(0, H - 4, W, 4, fill=1, stroke=0)  # top bar
     c.rect(W/2 - 40, H - 100, 80, 3, fill=1, stroke=0)  # divider
 
-    draw_footer(c, W, page_num[0], text_color=SUB_DARK)
+    draw_footer(c, W, page_num[0], text_color=SUB_DARK, ground="ink")
 
     c.setFillColor(WHITE)
     c.setFont(SANS_BOLD, 30)
@@ -1490,6 +1506,7 @@ def generate_landscape_deck():
         page_num[0] += 1
         draw_circuit_traces(c, 0, 0, W, H - 100, opacity=0.06, density=10, seed=page_num[0] * 23)
         draw_photo_strip(c, photo_path, W, H, strip_h=100)
+        # INK, not Lift: the strip is a photo under 50% ink, and Lift falls to 2.9:1 on its light areas.
         draw_accent_bar(c, W, H, accent)
         if page_num[0] > 1:
             draw_footer(c, W, page_num[0] - 1, footer_y=15, font_size=10)
@@ -1512,7 +1529,7 @@ def generate_landscape_deck():
     c.setFillColor(WHITE)
     c.setFont(SANS_BOLD, 42)
     c.drawCentredString(W/2, H - 290, "for AI Hardware")
-    hw_underline(c, W/2, H - 290, "for AI Hardware", SANS_BOLD, 42, align="centre")
+    hw_underline(c, W/2, H - 290, "for AI Hardware", SANS_BOLD, 42, align="centre", ground="ink")
 
     # Subtitle
     c.setFillColor(SUB_DARK)
@@ -1527,7 +1544,7 @@ def generate_landscape_deck():
     sx_start = W/2 - total_w/2
     for i, (val, lbl) in enumerate(STATS):
         draw_stat_callout(c, sx_start + i * (stat_w + stat_gap), 55, stat_w, stat_h, val, lbl,
-                          font_size_val=22, font_size_label=10)
+                          font_size_val=22, font_size_label=10, ground="ink")
 
     c.setFillColor(SUB_DARK)
     c.setFont(SANS, 10)
@@ -1640,7 +1657,7 @@ def generate_landscape_deck():
     c.drawString(M + 10, H - 82, "$99 AI wearable pendant -- real BOM breakdown @ 5K units")
 
     # $26.40 callout
-    c.setFillColor(TEAL)
+    c.setFillColor(HW_TINT)
     c.roundRect(M + 10, H - 118, 320, 30, 5, fill=1, stroke=0)
     c.setFillColor(INK)
     c.setFont(MONO, 18)
@@ -1663,13 +1680,13 @@ def generate_landscape_deck():
             c.setFillColor(WHITE)
             is_emphasis = True
         elif ridx == len(bom_short) - 1:
-            c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.12))
+            c.setFillColor(HW_TINT)
             c.rect(M + 10, ry - 4, CW - 20, row_h, fill=1, stroke=0)
             c.setFillColor(NAVY)
             is_emphasis = True
         else:
             if ridx % 2 == 0:
-                c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.03))
+                c.setFillColor(Color(INK_R, INK_G, INK_B, 0.03))
                 c.rect(M + 10, ry - 4, CW - 20, row_h, fill=1, stroke=0)
             c.setFillColor(NAVY)
             is_emphasis = False
@@ -1716,9 +1733,9 @@ def generate_landscape_deck():
         px = M + col * (col_w + 25)
         py = y - row * 72
 
-        c.setFillColor(TEAL)
-        c.circle(px + 10, py - 2, 10, fill=1, stroke=0)
         c.setFillColor(INK)
+        c.circle(px + 10, py - 2, 10, fill=1, stroke=0)
+        c.setFillColor(WHITE)
         c.setFont(SANS_BOLD, 10)
         c.drawCentredString(px + 10, py - 5, str(idx + 1))
 
@@ -1760,7 +1777,7 @@ def generate_landscape_deck():
             c.setFont(SANS_BOLD, 10)
         else:
             if ridx % 2 == 0:
-                c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.04))
+                c.setFillColor(Color(INK_R, INK_G, INK_B, 0.04))
                 c.rect(M + 10, ry - 5, CW - 20, row_h, fill=1, stroke=0)
             c.setFillColor(NAVY)
             c.setFont(SANS, 10)
@@ -1780,8 +1797,8 @@ def generate_landscape_deck():
             cx += cert_col_widths_deck[cidx]
 
     tip_y = y - len(CERTIFICATIONS) * row_h - 15
-    c.setFillColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.08))
-    c.setStrokeColor(TEAL)
+    c.setFillColor(HW_TINT)
+    c.setStrokeColor(INK)
     c.setLineWidth(0.8)
     c.roundRect(M + 10, tip_y, CW - 20, 40, 4, fill=1, stroke=1)
     c.setFillColor(INK)
@@ -1814,15 +1831,15 @@ def generate_landscape_deck():
         by = y_start - row * (card_h + 15) - card_h
 
         c.setFillColor(PANEL)
-        c.setStrokeColor(Color(TEAL_R, TEAL_G, TEAL_B, 0.15))
+        c.setStrokeColor(Color(INK_R, INK_G, INK_B, 0.15))
         c.setLineWidth(0.4)
         c.roundRect(bx, by, card_w, card_h, 4, fill=1, stroke=1)
-        c.setFillColor(TEAL)
+        c.setFillColor(INK)
         c.rect(bx, by, 3, card_h, fill=1, stroke=0)
 
-        c.setFillColor(TEAL)
-        c.circle(bx + 22, by + card_h - 20, 12, fill=1, stroke=0)
         c.setFillColor(INK)
+        c.circle(bx + 22, by + card_h - 20, 12, fill=1, stroke=0)
+        c.setFillColor(WHITE)
         c.setFont(SANS_BOLD, 12)
         c.drawCentredString(bx + 22, by + card_h - 24, str(idx + 1))
 
@@ -1857,7 +1874,7 @@ def generate_landscape_deck():
     c.setFillColor(WHITE)
     c.setFont(SANS_BOLD, 10)
     c.drawRightString(M + CW - 16, badge_y - 24, "github.com/jianjettfu-oss/ai-hardware-toolkit")
-    hw_underline(c, M + CW - 16, badge_y - 24, "github.com/jianjettfu-oss/ai-hardware-toolkit", SANS_BOLD, 10, align="right", weight=1.2, gap=3)
+    hw_underline(c, M + CW - 16, badge_y - 24, "github.com/jianjettfu-oss/ai-hardware-toolkit", SANS_BOLD, 10, align="right", weight=1.2, gap=3, ground="ink")
 
     # =================================================================
     # SLIDE 11: WHY BREEZE  --  pcb-closeup FULL BLEED + navy 80%
@@ -1866,7 +1883,7 @@ def generate_landscape_deck():
     page_num[0] += 1
     draw_photo_bg(c, PHOTO_PCB, W, H, overlay_alpha=0.80)
     draw_footer(c, W, page_num[0] - 1, footer_y=15, font_size=10,
-                text_color=SUB_DARK)
+                text_color=SUB_DARK, ground="ink")
 
     c.setFillColor(WHITE)
     c.setFont(SANS_BOLD, 42)
@@ -1926,7 +1943,7 @@ def generate_landscape_deck():
     page_num[0] += 1
     c.setFillColor(DEEP_NAVY)
     c.rect(0, 0, W, H, fill=1, stroke=0)
-    draw_circuit_traces(c, 0, 0, W, H, opacity=0.08, density=10, seed=3001)
+    draw_circuit_traces(c, 0, 0, W, H, opacity=0.08, density=10, seed=3001, ground="ink")
 
     # Teal accent elements
     c.setFillColor(TEAL)
@@ -1992,10 +2009,22 @@ def generate_landscape_deck():
 # =====================================================================
 
 if __name__ == "__main__":
+    # --out-dir DIR writes both PDFs into DIR and makes no copies (review renders).
+    # Without it nothing changes: both go to public/, with copies in ~/Downloads unless --no-copy is given.
+    out_dir = None
+    if "--out-dir" in sys.argv:
+        _i = sys.argv.index("--out-dir")
+        if _i + 1 >= len(sys.argv):
+            sys.exit("[error] --out-dir needs a folder")
+        out_dir = os.path.abspath(sys.argv[_i + 1])
+        os.makedirs(out_dir, exist_ok=True)
+        OUT_KIT = os.path.join(out_dir, os.path.basename(OUT_KIT))
+        OUT_DECK = os.path.join(out_dir, os.path.basename(OUT_DECK))
+
     generate_portrait_kit()
     generate_landscape_deck()
 
-    if "--no-copy" not in sys.argv:
+    if out_dir is None and "--no-copy" not in sys.argv:
         shutil.copy2(OUT_KIT, os.path.join(DOWNLOADS, "Breeze-Outreach-Kit-2026.pdf"))
         shutil.copy2(OUT_DECK, os.path.join(DOWNLOADS, "Breeze-Deck-2026.pdf"))
         print("Copies saved to ~/Downloads/")
