@@ -27,9 +27,8 @@ const LATIN = new Set([...FAM].filter(f => !CJK.has(f)));
 if (!CJK.size || !LATIN.size) { console.error('FAIL brand-check: tokens.type has no CJK or no Latin family (role names changed?)'); process.exit(2); }
 const KNOWN_BAD = new Map(); // a specific reason for colours we have already ruled out
 for (const [k, v] of Object.entries(T.sisters)) if (!k.startsWith('_') && !PAL.has(v.toUpperCase())) KNOWN_BAD.set(v.toUpperCase(), `sister brand: ${k}`);
-for (const [k, v] of Object.entries(C.hw.candidates || {})) for (const g of ['light', 'dark']) if (v[g] && !PAL.has(v[g].toUpperCase())) KNOWN_BAD.set(v[g].toUpperCase(), `rejected R4 candidate: ${k}`);
-for (const [k, v] of Object.entries(C.hw.groundCandidates || {})) if (!PAL.has(v.value.toUpperCase())) KNOWN_BAD.set(v.value.toUpperCase(), `rejected R4 ground: ${k}`);
-for (const k of Object.keys(C.hw._killed || {})) for (const h of k.match(/#[0-9A-Fa-f]{6}/g) || []) KNOWN_BAD.set(h.toUpperCase(), 'killed colour (R3/R4)');
+for (const [k, v] of Object.entries(T.retired || {})) if (!k.startsWith('_') && !PAL.has(k.toUpperCase())) KNOWN_BAD.set(k.toUpperCase(), `retired: ${v}`);
+const LIFT = C.hw.light.toUpperCase(); // the Hardware accent: text only on an ink ground
 
 const hex6 = h => { h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return `#${h.slice(0, 6).toUpperCase()}`; };
 const toHex = (r, g, b) => `#${[r, g, b].map(n => Math.round(+n).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
@@ -56,6 +55,18 @@ export function scan(text, ext) {
     if (/^\d{6}$/.test(m[1]) && ['.js', '.ts'].includes(ext)) continue;
     colour(m.index, m[0], `#${m[1].toUpperCase()}`);
   }
+
+  // The Hardware accent is text only on an ink ground (ruled 2026-12-08; it is 1.3:1 on white). Two forms are refused:
+  // the Tailwind text utility, which resolves on any ground, and a CSS `color:` set to the accent without an
+  // `on-ink` marker in the same rule. The site's `lift-on-ink` class takes the colour only inside an ink ground.
+  if (['.tsx', '.jsx', '.ts', '.js', '.html', '.htm'].includes(ext))
+    for (const m of text.matchAll(/(?<![\w-])(?:[a-z-]+:)*text-hw(?:\/\d+)?(?![\w-])/g))
+      out.push({ line: lineOf(text, m.index), kind: 'colour', value: m[0], why: 'accent as text on an unknown ground — use lift-on-ink (it resolves only on an ink ground)' });
+  if (['.css', '.html', '.htm'].includes(ext))
+    for (const m of text.matchAll(/[^{}]*\{[^{}]*\}/g)) {
+      const d = m[0].match(new RegExp(`(?<![-\\w])color\\s*:\\s*(?:${LIFT}|var\\(--(?:color-)?(?:hw|lift|lime)\\))`, 'i'));
+      if (d && !/on-ink/.test(m[0])) out.push({ line: lineOf(text, m.index + m[0].indexOf(d[0])), kind: 'colour', value: d[0], why: 'accent as text without an on-ink ground in the same rule' });
+    }
 
   const stack = (i, raw, css = false) => {
     const fams = raw.split(',').map(f => f.trim().replace(/^['"]|['"]$/g, '').trim()).filter(Boolean);
@@ -86,9 +97,9 @@ export function scan(text, ext) {
     for (const n of m[1].split(',').map(s => s.trim().split(/\s+as\s+/)[0]).filter(Boolean)) stack(m.index, n.replace(/_/g, ' '));
   if (['.tsx', '.jsx', '.ts', '.js', '.html', '.htm'].includes(ext))
     for (const m of text.matchAll(/(?<![\w-])(?:bg|text|border(?:-[trblxy])?|from|to|via|ring|fill|stroke|divide|outline|decoration|shadow|accent|caret|placeholder)-(?:(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}|black)(?![\w-])/g))
-      out.push({ line: lineOf(text, m.index), kind: 'colour', value: m[0], why: 'Tailwind palette class, not a token — use the theme token (ink, sub, hairline, hw, danger, caution …)' });
+      out.push({ line: lineOf(text, m.index), kind: 'colour', value: m[0], why: 'Tailwind palette class, not a token — use the theme token (ink, sub, rule, hairline, hw, danger, caution …)' });
   // ReportLab and friends name fonts by file: Inter-Bold.ttf. Compare the family part with the token families, spaces removed.
-  if (ext === '.py') for (const m of text.matchAll(/["']([A-Za-z]+)-(?:Regular|Bold|Medium|SemiBold|Light|Italic|Thin|ExtraBold|Black)\w*\.ttf["']/g))
+  if (ext === '.py') for (const m of text.matchAll(/["']([A-Za-z]+)-(?:\d{3}|wdth\d+-\d{3}|Regular|Bold|Medium|SemiBold|Light|Italic|Thin|ExtraBold|Black)\w*\.ttf["']/g))
     if (![...FAM].some(f => f.replace(/\s+/g, '') === m[1].toLowerCase())) out.push({ line: lineOf(text, m.index), kind: 'font', value: m[1], why: 'font file is not a token family' });
   return out;
 }
@@ -105,17 +116,19 @@ function walk(root, base = root, acc = []) {
 
 function selftest() {
   const cases = [
-    ['clean CSS', '.css', `a{color:${C.ink};font-family:"IBM Plex Sans","Noto Sans SC","PingFang SC",sans-serif;background:#fff}`, 0],
+    ['clean CSS', '.css', `a{color:${C.ink};font-family:"Archivo","Noto Sans SC","PingFang SC",sans-serif;background:#fff}`, 0],
     ['double-quoted off-token font', '.css', 'a{font-family:"Inter",sans-serif}', 1],
-    ['Latin-only stack (double quotes)', '.css', 'th{font-family:"IBM Plex Sans";font-weight:700}', 1],
-    ['Latin-only stack (single quotes)', '.css', "a{font-family:'IBM Plex Mono',monospace}", 1],
-    ['Latin + CJK stack', '.css', `a{font-family:'IBM Plex Mono','Noto Sans SC',monospace}`, 0],
+    ['retired face', '.css', 'a{font-family:"IBM Plex Sans","Noto Sans SC",sans-serif}', 1],
+    ['Latin-only stack (double quotes)', '.css', 'th{font-family:"Archivo";font-weight:700}', 1],
+    ['Latin-only stack (single quotes)', '.css', "a{font-family:'JetBrains Mono',monospace}", 1],
+    ['Latin + CJK stack', '.css', `a{font-family:'JetBrains Mono','Noto Sans SC',monospace}`, 0],
     ['CJK-led stack', '.css', 'a{font-family:"Noto Serif SC",serif}', 0],
-    ['@font-face names a face, not a stack', '.css', '@font-face{font-family:"IBM Plex Sans";font-weight:400;src:url(x.ttf)}', 0],
-    ['@font-face does not hide the next rule', '.css', '@font-face{font-family:"IBM Plex Sans";src:url(x.ttf)}th{font-family:"IBM Plex Sans"}', 1],
+    ['@font-face names a face, not a stack', '.css', '@font-face{font-family:"Archivo";font-weight:400;src:url(x.ttf)}', 0],
+    ['@font-face does not hide the next rule', '.css', '@font-face{font-family:"Archivo";src:url(x.ttf)}th{font-family:"Archivo"}', 1],
     ['off-token hex', '.css', 'a{color:#123456}', 1],
     ['sister colour', '.css', 'a{color:#25C19B}', 1],
-    ['rejected candidate', '.html', '<rect fill="#FF6A1F"/>', 1],
+    ['retired ink', '.css', 'a{color:#1B2528}', 1],
+    ['retired accent', '.html', '<rect fill="#2DD4A8"/>', 1],
     ['off-token font', '.css', 'a{font-family:Inter,sans-serif}', 1],
     ['fallback first', '.css', 'a{font-family:sans-serif}', 1],
     ['docx bare hex', '.mjs', "const X='3A4E51';", 1],
@@ -123,19 +136,28 @@ function selftest() {
     ['all-digit bare hex in a builder still counts', '.mjs', "const G='333333';", 1],
     ['docx font', '.mjs', "const S={ascii:'Arial'};", 1],
     ['google fonts family', '.html', '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400">', 1],
+    ['google fonts family with a width axis', '.html', '<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;125,700&family=JetBrains+Mono:wght@500">', 0],
     ['entity not a colour', '.html', '&#123; and #section-1 anchor', 0],
     ['documented value in <code>', '.html', '<td><code>#FF6A1F</code> rejected</td>', 0],
     ['styled <code> still checked', '.html', '<code style="color:#123456">x</code>', 1],
     ['@theme font var off-token', '.css', '@theme inline{--font-sans:"Inter",ui-sans-serif,sans-serif}', 1],
-    ['@theme font var on-token', '.css', '@theme inline{--font-sans:"IBM Plex Sans","Noto Sans SC",sans-serif}', 0],
-    ['@theme font var as var()', '.css', '@theme inline{--font-sans:var(--font-plex)}', 0],
-    ['next/font off-token', '.tsx', 'import { Inter, JetBrains_Mono } from "next/font/google";', 2],
-    ['next/font on-token', '.tsx', 'import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";', 0],
+    ['@theme font var on-token', '.css', '@theme inline{--font-sans:"Archivo","Noto Sans SC",sans-serif}', 0],
+    ['@theme font var as var()', '.css', '@theme inline{--font-sans:var(--font-archivo)}', 0],
+    ['next/font off-token', '.tsx', 'import { Inter, IBM_Plex_Mono } from "next/font/google";', 2],
+    ['next/font on-token', '.tsx', 'import { Archivo, JetBrains_Mono } from "next/font/google";', 0],
     ['Tailwind palette class', '.tsx', '<p className="text-gray-400 border-red-500/20">', 2],
-    ['token classes pass', '.tsx', '<p className="text-sub border-hairline bg-hw/10 text-ink">', 0],
+    ['token classes pass', '.tsx', '<p className="text-sub border-hairline bg-hw text-ink decoration-hw">', 0],
     ['palette word inside a longer name', '.tsx', '<p className="my-text-gray-400x prose-red-50">', 0],
+    ['accent text utility', '.tsx', '<p className="text-hw">', 1],
+    ['accent text utility behind a variant', '.tsx', '<a className="text-white hover:text-hw/90">', 1],
+    ['accent text that resolves only on ink', '.tsx', '<p className="lift-on-ink">', 0],
+    ['accent as CSS text colour, no ground', '.css', `.x{color:${C.hw.light}}`, 1],
+    ['accent as CSS text colour via var, no ground', '.css', '.x{color:var(--color-hw)}', 1],
+    ['accent as CSS text colour on ink', '.css', '.on-ink .lift-on-ink{color:var(--color-hw)}', 0],
+    ['accent as a fill is not text', '.css', `.x{background-color:${C.hw.light};text-decoration-color:var(--color-hw)}`, 0],
     ['py font file off-token', '.py', 'TTFont("Inter", os.path.join(D, "Inter-Regular.ttf"))', 1],
-    ['py font file on-token', '.py', 'TTFont("Plex", os.path.join(D, "IBMPlexSans-Regular.ttf"))', 0],
+    ['py font file retired, numeric name', '.py', 'TTFont("Plex", os.path.join(D, "IBMPlexSans-400.ttf"))', 1],
+    ['py font file on-token', '.py', 'TTFont("A", os.path.join(D, "Archivo-wdth125-700.ttf")); TTFont("M", "JetBrainsMono-500.ttf")', 0],
   ];
   let bad = 0;
   for (const [name, ext, src, want] of cases) { const got = scan(src, ext).length; const ok = want === 0 ? got === 0 : got >= want; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${got} finding(s), want ${want === 0 ? 0 : `>= ${want}`}`); }

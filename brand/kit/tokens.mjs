@@ -7,14 +7,14 @@ export const T = JSON.parse(readFileSync(`${BRAND}tokens.json`, 'utf8')), C = T.
 export const manifest = () => JSON.parse(readFileSync(`${KIT}manifest.json`, 'utf8'));
 
 // The shipped palette: every colour a Breeze surface may use, with its token path. Records are NOT in it:
-// hw.candidates, hw.groundCandidates, hw._killed, sisters — those exist to be compared against, never used.
+// sisters and retired — those exist to be compared against, never used.
+const HEX = /^#[0-9A-Fa-f]{6}$/;
 export function palette() {
   const out = [], add = (path, hex) => out.push({ path, hex: hex.toUpperCase() });
   for (const [k, v] of Object.entries(C)) {
-    if (k.startsWith('_') || k === 'sisters') continue;
+    if (k.startsWith('_')) continue;
     if (typeof v === 'string') { add(k, v); continue; }
-    for (const g of ['light', 'dark']) if (typeof v[g] === 'string') add(`${k}.${g}`, v[g]);
-    if (k === 'hw' && v.darkGround) add('hw.darkGround', v.darkGround);
+    for (const [g, h] of Object.entries(v)) if (!g.startsWith('_') && typeof h === 'string' && HEX.test(h)) add(`${k}.${g}`, h);
   }
   const seen = new Map();
   for (const p of out) if (!seen.has(p.hex)) seen.set(p.hex, p.path);
